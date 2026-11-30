@@ -115,7 +115,8 @@
         .lang-switcher { display: flex; gap: 5px; font-size: 0.55rem; font-weight: 700; }
         .lang-btn { color: var(--text-muted); cursor: pointer; transition: color 0.2s; text-transform: uppercase; }
         .lang-btn.active { color: var(--text-main); border-bottom: 1px solid var(--text-main); padding-bottom: 1px; }
-        .theme-toggle { background: transparent; border: 1px solid var(--card-border); color: var(--text-main); width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .theme-toggle { background: transparent; border: 1px solid var(--card-border); color: var(--text-main); width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.2s; }
+        .theme-toggle:hover { border-color: var(--card-hover-border); }
         .subtitle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
         .subtitle { font-size: 0.58rem; text-transform: lowercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 700; }
         h1.main-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text-main); }
@@ -126,13 +127,18 @@
         .principles-list li span { color: var(--text-muted); font-weight: 700; font-size: 0.68rem; margin-right: 6px; }
         .promax-wrapper.rtl .principles-list li span { margin-right: 0; margin-left: 6px; }
         .prayer-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px; text-align: center; position: relative; z-index: 2; }
-        .prayer-box { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--card-border); border-radius: 7px; padding: 5px 2px; }
+        .prayer-box { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--card-border); border-radius: 7px; padding: 5px 2px; transition: border-color 0.3s, background-color 0.3s; }
+        .prayer-box.next-prayer { border-color: var(--accent-line); background: rgba(128, 128, 128, 0.12); }
         .prayer-name { font-size: 0.55rem; color: var(--text-muted); text-transform: lowercase; }
+        .prayer-box.next-prayer .prayer-name { color: var(--text-main); font-weight: 600; }
         .prayer-time { font-size: 0.7rem; font-weight: 600; color: var(--text-main); margin-top: 1px; }
+        .prayer-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 0.56rem; color: var(--text-muted); letter-spacing: 0.4px; position: relative; z-index: 2; }
         .faith-card { border-left: 2px solid var(--accent-line); background: linear-gradient(90deg, rgba(128, 128, 128, 0.04), transparent); }
         .promax-wrapper.rtl .faith-card { border-left: none; border-right: 2px solid var(--accent-line); background: linear-gradient(-90deg, rgba(128, 128, 128, 0.04), transparent); }
         .system-footer { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 2px; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); text-align: center; opacity: 0; transition: opacity 0.6s ease; }
         .system-footer.visible { opacity: 1; }
+        body.focus-mode .fadeable-card { opacity: 0.12 !important; filter: blur(1px); }
+        body.focus-mode .fadeable-card:hover { opacity: 0.95 !important; filter: none; }
         @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
     </style>
 </head>
@@ -157,6 +163,9 @@
                     <span class="lang-btn" onclick="switchLang('tr')">tr</span>
                     <span class="lang-btn" onclick="switchLang('fr')">fr</span>
                 </div>
+                <button class="theme-toggle" onclick="toggleFocus()" aria-label="Focus mode" title="Focus">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"></circle></svg>
+                </button>
                 <button class="theme-toggle" onclick="toggleTheme()" aria-label="Theme">
                     <svg id="theme-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
                 </button>
@@ -168,13 +177,13 @@
             <h1 class="main-title" id="main-title-text">mirzakarimova.</h1>
         </div>
 
-        <div class="glass-card">
+        <div class="glass-card fadeable-card">
             <p class="text-prime" id="bio-text">
                 men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillar</strong>ni puxta özlaştiş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e’zozlayman va asrayman, ammo yolğizlik men uçun har doim eng afzal holatdir. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.
             </p>
         </div>
 
-        <div class="glass-card">
+        <div class="glass-card fadeable-card">
             <div class="subtitle" id="principles-title">tamoyillar.</div>
             <ul class="principles-list" id="principles-list">
                 <li><span>01.</span> intizom va içki tartib</li>
@@ -184,17 +193,21 @@
             </ul>
         </div>
 
-        <div class="glass-card">
+        <div class="glass-card fadeable-card">
             <div class="subtitle-row">
                 <div class="subtitle" id="prayer-city">farğona • namoz vaqtlari</div>
                 <div class="subtitle" id="prayer-date">--.--.----</div>
             </div>
             <div class="prayer-grid">
-                <div class="prayer-box"><div class="prayer-name" id="p-fajr">bomdod</div><div class="prayer-time" id="t-fajr">--:--</div></div>
-                <div class="prayer-box"><div class="prayer-name" id="p-dhuhr">peşin</div><div class="prayer-time" id="t-dhuhr">--:--</div></div>
-                <div class="prayer-box"><div class="prayer-name" id="p-asr">asr</div><div class="prayer-time" id="t-asr">--:--</div></div>
-                <div class="prayer-box"><div class="prayer-name" id="p-maghrib">şom</div><div class="prayer-time" id="t-maghrib">--:--</div></div>
-                <div class="prayer-box"><div class="prayer-name" id="p-isha">xufton</div><div class="prayer-time" id="t-isha">--:--</div></div>
+                <div class="prayer-box" id="box-fajr"><div class="prayer-name" id="p-fajr">bomdod</div><div class="prayer-time" id="t-fajr">--:--</div></div>
+                <div class="prayer-box" id="box-dhuhr"><div class="prayer-name" id="p-dhuhr">peşin</div><div class="prayer-time" id="t-dhuhr">--:--</div></div>
+                <div class="prayer-box" id="box-asr"><div class="prayer-name" id="p-asr">asr</div><div class="prayer-time" id="t-asr">--:--</div></div>
+                <div class="prayer-box" id="box-maghrib"><div class="prayer-name" id="p-maghrib">şom</div><div class="prayer-time" id="t-maghrib">--:--</div></div>
+                <div class="prayer-box" id="box-isha"><div class="prayer-name" id="p-isha">xufton</div><div class="prayer-time" id="t-isha">--:--</div></div>
+            </div>
+            <div class="prayer-meta">
+                <span id="hijri-date">...</span>
+                <span id="next-prayer-countdown">...</span>
             </div>
         </div>
 
@@ -209,6 +222,9 @@
     </div>
 
     <script>
+        let currentLang = 'uz';
+        let currentTimings = null;
+
         window.addEventListener('DOMContentLoaded', () => {
             const cards = document.querySelectorAll('.glass-card');
             cards.forEach((c, i) => setTimeout(() => c.classList.add('visible'), i * 80));
@@ -220,6 +236,9 @@
         function toggleTheme() {
             document.documentElement.classList.toggle('light');
             document.getElementById('theme-icon').innerHTML = document.documentElement.classList.contains('light') ? moonSvg : sunSvg;
+        }
+        function toggleFocus() {
+            document.body.classList.toggle('focus-mode');
         }
 
         const glow = document.getElementById('glow-bg'), board = document.getElementById('main-board');
@@ -256,56 +275,90 @@
         }
         window.addEventListener('resize', init); init(); draw();
 
-        function updateClock() {
-            document.getElementById('live-time').innerText = new Intl.DateTimeFormat('ru-RU', {timeZone:'Asia/Tashkent', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date());
-        }
-        setInterval(updateClock, 1000); updateClock();
-
-        function setFallbackPrayers() {
-            const now = new Date();
-            document.getElementById('prayer-date').innerText = now.toLocaleDateString('ru-RU');
-            const fallback = { 't-fajr': '05:54', 't-dhuhr': '12:07', 't-asr': '15:06', 't-maghrib': '16:48', 't-isha': '18:08' };
-            Object.keys(fallback).forEach(id => document.getElementById(id).innerText = fallback[id]);
+        function getTashkentDate() {
+            const str = new Date().toLocaleString('en-US', { timeZone: 'Asia/Tashkent' });
+            return new Date(str);
         }
 
-        async function loadUzbekPrayerTimes() {
-            try {
-                const res = await fetch('https://namoz-vaqti.uz/api/present/day?region=fargona-shahri');
-                if (res.ok) {
-                    const data = await res.json();
-                    const times = data.times || data.data?.times || data;
-                    if (times && (times.bomdod || times.tong_saharlik)) {
-                        document.getElementById('t-fajr').innerText = (times.bomdod || times.tong_saharlik).slice(0, 5);
-                        document.getElementById('t-dhuhr').innerText = times.peshin.slice(0, 5);
-                        document.getElementById('t-asr').innerText = times.asr.slice(0, 5);
-                        document.getElementById('t-maghrib').innerText = (times.shom || times.shom_iftor).slice(0, 5);
-                        document.getElementById('t-isha').innerText = times.xufton.slice(0, 5);
-                        document.getElementById('prayer-date').innerText = new Date().toLocaleDateString('ru-RU');
-                        return;
-                    }
+        function updateClockAndCountdown() {
+            const now = getTashkentDate();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('live-time').innerText = `${hh}:${mm}`;
+
+            if (!currentTimings) return;
+            const d = T[currentLang] || T.uz;
+            const keys = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            const boxIds = ['box-fajr', 'box-dhuhr', 'box-asr', 'box-maghrib', 'box-isha'];
+            boxIds.forEach(id => document.getElementById(id).classList.remove('next-prayer'));
+
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            let nextIdx = -1;
+            let diffMins = 0;
+
+            for (let i = 0; i < keys.length; i++) {
+                const [ph, pm] = currentTimings[keys[i]].split(':').map(Number);
+                const pMins = ph * 60 + pm;
+                if (pMins > nowMins) {
+                    nextIdx = i;
+                    diffMins = pMins - nowMins;
+                    break;
                 }
-            } catch (e) {}
+            }
+            if (nextIdx === -1) {
+                nextIdx = 0;
+                const [fh, fm] = currentTimings.Fajr.split(':').map(Number);
+                diffMins = (24 * 60 - nowMins) + (fh * 60 + fm);
+            }
 
-            try {
-                const d = new Date();
-                const dateStr = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
-                const res2 = await fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=40.3842&longitude=71.7843&method=99&methodSettings=15.5,null,15&school=1`);
-                const json2 = await res2.json();
-                if (json2 && json2.code === 200) {
-                    const t = json2.data.timings;
-                    document.getElementById('t-fajr').innerText = t.Fajr.slice(0, 5);
-                    document.getElementById('t-dhuhr').innerText = t.Dhuhr.slice(0, 5);
-                    document.getElementById('t-asr').innerText = t.Asr.slice(0, 5);
-                    document.getElementById('t-maghrib').innerText = t.Maghrib.slice(0, 5);
-                    document.getElementById('t-isha').innerText = t.Isha.slice(0, 5);
-                    document.getElementById('prayer-date').innerText = json2.data.date.gregorian.date;
-                    return;
-                }
-            } catch (e) {}
-
-            setFallbackPrayers();
+            document.getElementById(boxIds[nextIdx]).classList.add('next-prayer');
+            const remH = Math.floor(diffMins / 60);
+            const remM = diffMins % 60;
+            const pName = d.pr[nextIdx];
+            document.getElementById('next-prayer-countdown').innerText = `${pName}: -${remH}h ${String(remM).padStart(2, '0')}m`;
         }
-        loadUzbekPrayerTimes();
+        setInterval(updateClockAndCountdown, 1000);
+
+        function applyTimings(t, gregDate, hijriText) {
+            currentTimings = t;
+            document.getElementById('t-fajr').innerText = t.Fajr;
+            document.getElementById('t-dhuhr').innerText = t.Dhuhr;
+            document.getElementById('t-asr').innerText = t.Asr;
+            document.getElementById('t-maghrib').innerText = t.Maghrib;
+            document.getElementById('t-isha').innerText = t.Isha;
+            document.getElementById('prayer-date').innerText = gregDate;
+            document.getElementById('hijri-date').innerText = hijriText;
+            updateClockAndCountdown();
+        }
+
+        const tNow = getTashkentDate();
+        const dd = String(tNow.getDate()).padStart(2, '0');
+        const mo = String(tNow.getMonth() + 1).padStart(2, '0');
+        const yy = tNow.getFullYear();
+        const dateParam = `${dd}-${mo}-${yy}`;
+
+        fetch(`https://api.aladhan.com/v1/timings/${dateParam}?latitude=40.3842&longitude=71.7843&method=99&methodSettings=15.5,null,15&school=1&tune=0,2,0,6,0,-1,1,0,0`)
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.code === 200) {
+                    const raw = res.data.timings;
+                    const clean = {
+                        Fajr: raw.Fajr.slice(0, 5),
+                        Dhuhr: raw.Dhuhr.slice(0, 5),
+                        Asr: raw.Asr.slice(0, 5),
+                        Maghrib: raw.Maghrib.slice(0, 5),
+                        Isha: raw.Isha.slice(0, 5)
+                    };
+                    const h = res.data.date.hijri;
+                    const hijriStr = `${h.day} ${h.month.en} ${h.year}`;
+                    applyTimings(clean, `${dd}.${mo}.${yy}`, hijriStr);
+                } else {
+                    applyTimings({ Fajr: '05:54', Dhuhr: '12:07', Asr: '15:06', Maghrib: '16:48', Isha: '18:08' }, `${dd}.${mo}.${yy}`, '1448 AH');
+                }
+            })
+            .catch(() => {
+                applyTimings({ Fajr: '05:54', Dhuhr: '12:07', Asr: '15:06', Maghrib: '16:48', Isha: '18:08' }, `${dd}.${mo}.${yy}`, '1448 AH');
+            });
 
         const T = {
             uz: {
@@ -365,6 +418,7 @@
         };
 
         function switchLang(l) {
+            currentLang = l;
             const d = T[l] || T.uz;
             document.getElementById('main-board').classList.toggle('rtl', l === 'ar');
             document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase() === l));
@@ -384,7 +438,9 @@
             document.getElementById('faith-text').innerText = d.fa;
             document.getElementById('footer-copy').innerText = d.cp;
             document.getElementById('footer-status').innerText = d.fs;
+            updateClockAndCountdown();
         }
+        updateClockAndCountdown();
     </script>
 </body>
 </html>
