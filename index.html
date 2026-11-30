@@ -1,21 +1,36 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>personal space</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>personal space — mirzakarimova.</title>
     <style>
         :root {
             --bg-color: #050505;
             --card-bg: rgba(14, 14, 16, 0.55);
-            --card-border: rgba(255, 255, 255, 0.04);
+            --card-hover-bg: rgba(18, 18, 20, 0.65);
+            --card-border: rgba(255, 255, 255, 0.05);
             --card-hover-border: rgba(255, 255, 255, 0.15);
-            --accent-glow: rgba(255, 255, 255, 0.02);
+            --accent-glow: rgba(255, 255, 255, 0.03);
+            --card-glow: rgba(255, 255, 255, 0.04);
             --text-main: #ffffff;
-            --text-muted: #444444;
-            --text-active: #ffffff;
+            --text-body: #d1d1d1;
+            --text-muted: #555555;
+            --accent-line: #ffffff;
         }
-
+        html.light {
+            --bg-color: #f4f4f6;
+            --card-bg: rgba(255, 255, 255, 0.72);
+            --card-hover-bg: rgba(255, 255, 255, 0.88);
+            --card-border: rgba(0, 0, 0, 0.07);
+            --card-hover-border: rgba(0, 0, 0, 0.18);
+            --accent-glow: rgba(0, 0, 0, 0.03);
+            --card-glow: rgba(0, 0, 0, 0.035);
+            --text-main: #111111;
+            --text-body: #2c2c2e;
+            --text-muted: #888888;
+            --accent-line: #111111;
+        }
         * {
             box-sizing: border-box;
             margin: 0;
@@ -24,7 +39,6 @@
             letter-spacing: -0.02em;
             -webkit-tap-highlight-color: transparent;
         }
-
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
@@ -35,35 +49,28 @@
             overflow-x: hidden;
             position: relative;
             padding: 20px 12px;
+            transition: background-color 0.4s ease, color 0.4s ease;
         }
-
         #glow-bg {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             pointer-events: none;
             z-index: 1;
             background: radial-gradient(circle 240px at var(--mouse-x, -1000px) var(--mouse-y, -1000px), var(--accent-glow), transparent 80%);
         }
-
         canvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             z-index: 2;
             pointer-events: none;
         }
-
-        /* Тонкая и изящная Bento-панель для мобильных телефонов */
         .promax-wrapper {
             position: relative;
             z-index: 3;
             width: 100%;
-            max-width: 335px; 
+            max-width: 345px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -71,10 +78,7 @@
             transform: perspective(1500px);
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
-
-        .promax-wrapper.rtl {
-            direction: rtl;
-        }
+        .promax-wrapper.rtl { direction: rtl; }
         .glass-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
@@ -85,503 +89,282 @@
             position: relative;
             overflow: hidden;
             opacity: 0;
-            transition: border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
-                        background 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
-                        opacity 0.6s ease,
-                        box-shadow 0.4s ease;
+            transform: translateY(8px);
+            transition: border-color 0.4s, background-color 0.4s, opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
         }
-
-        .glass-card.visible {
-            opacity: 1;
-        }
-
-        .glass-card.flash-active {
-            animation: neonPulse 0.5s ease-out;
-        }
-
+        .glass-card.visible { opacity: 1; transform: translateY(0); }
+        .glass-card.flash-active { animation: neonPulse 0.5s ease-out; }
         @keyframes neonPulse {
-            0% { border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 0 10px rgba(255, 255, 255, 0.1); }
+            0% { border-color: var(--accent-line); box-shadow: 0 0 12px rgba(255, 255, 255, 0.12); }
             100% { border-color: var(--card-border); box-shadow: none; }
         }
-
         .glass-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle 100px at var(--card-mouse-x, -500px) var(--card-mouse-y, -500px), rgba(255, 255, 255, 0.035), transparent 80%);
+            inset: 0;
+            background: radial-gradient(circle 110px at var(--card-mouse-x, -500px) var(--card-mouse-y, -500px), var(--card-glow), transparent 80%);
             pointer-events: none;
             z-index: 1;
         }
-
-        .glass-card:hover {
-            border-color: var(--card-hover-border);
-            background: rgba(18, 18, 20, 0.65);
-        }
-        
-        .status-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 14px;
-            font-size: 0.58rem;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--text-muted);
-            border-radius: 10px;
-        }
-
-        .promax-wrapper.rtl .status-bar {
-            direction: ltr;
-        }
-
-        .status-online {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .status-dot {
-            width: 4px;
-            height: 4px;
-            background: #ffffff;
-            border-radius: 50%;
-            box-shadow: 0 0 6px #ffffff;
-            animation: pulse 2.5s infinite;
-        }
-
-        .lang-switcher {
-            display: flex;
-            gap: 6px;
-            font-size: 0.55rem;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            position: relative;
-            z-index: 5;
-        }
-
-        .lang-btn {
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: color 0.2s;
-            text-transform: uppercase;
-        }
-
-        .lang-btn.active {
-            color: var(--text-active);
-            border-bottom: 1px solid #ffffff;
-            padding-bottom: 1px;
-        }
-
-        h1.main-title {
-            font-size: 1.35rem; 
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            color: #ffffff;
-        }
-
-        .subtitle {
-            font-size: 0.58rem;
-            text-transform: lowercase;
-            letter-spacing: 2px;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        /* Выравнивание по левому краю для плотного и красивого отображения слов */
-        .text-prime {
-            font-size: 0.8rem;
-            line-height: 1.55;
-            color: #d1d1d1;
-            position: relative;
-            z-index: 2;
-            text-align: left;
-        }
-
-        .text-prime strong {
-            color: #ffffff;
-            font-weight: 600;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .faith-card {
-            border-left: 2px solid #ffffff;
-            background: linear-gradient(90deg, rgba(255, 255, 255, 0.01), transparent);
-        }
-
-        .promax-wrapper.rtl .faith-card {
-            border-left: none;
-            border-right: 2px solid #ffffff;
-            background: linear-gradient(-90deg, rgba(255, 255, 255, 0.01), transparent);
-        }
-
-        .action-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-
-        .action-grid.visible {
-            opacity: 1;
-        }
-
-        .promax-wrapper.rtl .action-grid {
-            direction: ltr;
-        }
-
-        .action-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 11px;
-            border-radius: 10px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            text-decoration: none;
-            border: 1px solid var(--card-border);
-            position: relative;
-            overflow: hidden;
-            transform: translateY(0);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .action-link::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -150%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-            transform: skewX(-20deg);
-            pointer-events: none;
-        }
-
-        .action-link:hover::after {
-            left: 150%;
-            transition: left 0.5s ease-in-out;
-        }
-
-        .action-link:hover {
-            transform: translateY(-2px) !important;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-        }
-
-        .tg-pro {
-            background: #ffffff;
-            color: #000000;
-        }
-
-        .tg-pro:hover {
-            background: #e5e5e5;
-        }
-
-        .insta-pro {
-            background: rgba(20, 20, 22, 0.8);
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.05);
-        }
-
-        .insta-pro:hover {
-            border-color: rgba(255, 255, 255, 0.25);
-            background: rgba(26, 26, 28, 0.9);
-        }
-
-        .btn-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 13px;
-            height: 13px;
-        }
-
-        /* Текст подвала капсом по умолчанию */
-        .system-footer {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            padding: 8px 0 2px 0;
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #444444;
-            text-align: center;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-
-        .system-footer.visible {
-            opacity: 1;
-        }
-
-        @media (max-width: 360px) {
-            .promax-wrapper { gap: 6px; }
-            .glass-card { padding: 12px 14px; }
-            h1.main-title { font-size: 1.2rem; }
-            .text-prime { font-size: 0.78rem; }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
-        }
+        .glass-card:hover { border-color: var(--card-hover-border); background: var(--card-hover-bg); }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); border-radius: 10px; }
+        .promax-wrapper.rtl .status-bar { direction: ltr; }
+        .status-online { display: flex; align-items: center; gap: 5px; color: var(--text-main); font-weight: 600; }
+        .status-dot { width: 4px; height: 4px; background: var(--text-main); border-radius: 50%; box-shadow: 0 0 6px var(--text-main); animation: pulse 2.5s infinite; }
+        .right-controls { display: flex; align-items: center; gap: 8px; position: relative; z-index: 5; }
+        .lang-switcher { display: flex; gap: 5px; font-size: 0.55rem; font-weight: 700; }
+        .lang-btn { color: var(--text-muted); cursor: pointer; transition: color 0.2s; text-transform: uppercase; }
+        .lang-btn.active { color: var(--text-main); border-bottom: 1px solid var(--text-main); padding-bottom: 1px; }
+        .theme-toggle { background: transparent; border: 1px solid var(--card-border); color: var(--text-main); width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .subtitle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+        .subtitle { font-size: 0.58rem; text-transform: lowercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 700; }
+        h1.main-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text-main); }
+        .text-prime { font-size: 0.8rem; line-height: 1.55; color: var(--text-body); position: relative; z-index: 2; text-align: left; }
+        .promax-wrapper.rtl .text-prime { text-align: right; }
+        .text-prime strong { color: var(--text-main); font-weight: 600; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
+        .principles-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--text-body); margin-top: 6px; position: relative; z-index: 2; }
+        .principles-list li span { color: var(--text-muted); font-weight: 700; font-size: 0.68rem; margin-right: 6px; }
+        .promax-wrapper.rtl .principles-list li span { margin-right: 0; margin-left: 6px; }
+        .prayer-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px; text-align: center; position: relative; z-index: 2; }
+        .prayer-box { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--card-border); border-radius: 7px; padding: 5px 2px; }
+        .prayer-name { font-size: 0.55rem; color: var(--text-muted); text-transform: lowercase; }
+        .prayer-time { font-size: 0.7rem; font-weight: 600; color: var(--text-main); margin-top: 1px; }
+        .faith-card { border-left: 2px solid var(--accent-line); background: linear-gradient(90deg, rgba(128, 128, 128, 0.04), transparent); }
+        .promax-wrapper.rtl .faith-card { border-left: none; border-right: 2px solid var(--accent-line); background: linear-gradient(-90deg, rgba(128, 128, 128, 0.04), transparent); }
+        .system-footer { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 2px; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); text-align: center; opacity: 0; transition: opacity 0.6s ease; }
+        .system-footer.visible { opacity: 1; }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
     </style>
 </head>
 <body>
-
     <div id="glow-bg"></div>
     <canvas id="gridCanvas"></canvas>
 
     <div class="promax-wrapper" id="main-board">
-        
-        <!-- ШАПКА И МЕНЮ СМЕНЫ ЯЗЫКОВ -->
         <div class="glass-card status-bar">
             <div class="status-online">
                 <div class="status-dot"></div>
-                <span id="status-text">система активна</span>
+                <span id="status-text">tizim faol</span>
+                <span style="opacity: 0.4;">•</span>
+                <span id="live-time">00:00</span>
             </div>
-            <div class="lang-switcher">
-                <span class="lang-btn" onclick="switchLang('uz')">uz</span>
-                <span class="lang-btn active" onclick="switchLang('ru')">ru</span>
-                <span class="lang-btn" onclick="switchLang('en')">en</span>
-                <span class="lang-btn" onclick="switchLang('ar')">ar</span>
-                <span class="lang-btn" onclick="switchLang('tr')">tr</span>
-                <span class="lang-btn" onclick="switchLang('fr')">fr</span>
+            <div class="right-controls">
+                <div class="lang-switcher">
+                    <span class="lang-btn active" onclick="switchLang('uz')">uz</span>
+                    <span class="lang-btn" onclick="switchLang('ru')">ru</span>
+                    <span class="lang-btn" onclick="switchLang('en')">en</span>
+                    <span class="lang-btn" onclick="switchLang('ar')">ar</span>
+                    <span class="lang-btn" onclick="switchLang('tr')">tr</span>
+                    <span class="lang-btn" onclick="switchLang('fr')">fr</span>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Theme">
+                    <svg id="theme-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
             </div>
         </div>
 
-        <!-- КАРТОЧКА ЗАГОЛОВКА -->
         <div class="glass-card">
-            <div class="subtitle" id="subtitle-text">интерфейс.</div>
-            <h1 class="main-title" id="main-title-text">мирзакаримова.</h1>
+            <div class="subtitle" id="subtitle-text" style="margin-bottom: 2px;">interfeys.</div>
+            <h1 class="main-title" id="main-title-text">mirzakarimova.</h1>
         </div>
 
-        <!-- ГЛАВНЫЙ МАНИФЕСТ (ПЛОТНОЕ ВЫРАВНИВАНИЕ) -->
         <div class="glass-card">
             <p class="text-prime" id="bio-text">
-                я студентка направления <strong>бизнес-управление</strong>, изучаю <strong>языки</strong> и иду по пути к статусу <strong>хафизы</strong>. для меня важен здоровый образ жизни, абсолютный порядок, внутренняя тишина, минимализм, мотивация и дисциплина — моя главная опора в создании своей жизни. я оберегаю себя от пустого времяпрепровождения и запретного. ценю и оберегаю тех, кто рядом и поддерживает меня, но одиночество для меня всегда остаётся лучшим состоянием. закрытость личной жизни и автономное движение к целям — мой осознанный выбор.
+                men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillar</strong>ni puxta özlaştiş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e’zozlayman va asrayman, ammo yolğizlik men uçun har doim eng afzal holatdir. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.
             </p>
         </div>
 
-        <!-- РЕЛИГИОЗНЫЙ БЛОК (С БОЛЬШОЙ БУКВЫ АЛЛАХ) -->
+        <div class="glass-card">
+            <div class="subtitle" id="principles-title">tamoyillar.</div>
+            <ul class="principles-list" id="principles-list">
+                <li><span>01.</span> intizom va içki tartib</li>
+                <li><span>02.</span> halollik va kamtarlik</li>
+                <li><span>03.</span> şaxsiy hayot yopiqligi</li>
+                <li><span>04.</span> soğlom va minimalistik turmuş tarzi</li>
+            </ul>
+        </div>
+
+        <div class="glass-card">
+            <div class="subtitle-row">
+                <div class="subtitle" id="prayer-city">farğona • namoz vaqtlari</div>
+                <div class="subtitle" id="prayer-date">--.--.----</div>
+            </div>
+            <div class="prayer-grid">
+                <div class="prayer-box"><div class="prayer-name" id="p-fajr">bomdod</div><div class="prayer-time" id="t-fajr">--:--</div></div>
+                <div class="prayer-box"><div class="prayer-name" id="p-dhuhr">peşin</div><div class="prayer-time" id="t-dhuhr">--:--</div></div>
+                <div class="prayer-box"><div class="prayer-name" id="p-asr">asr</div><div class="prayer-time" id="t-asr">--:--</div></div>
+                <div class="prayer-box"><div class="prayer-name" id="p-maghrib">şom</div><div class="prayer-time" id="t-maghrib">--:--</div></div>
+                <div class="prayer-box"><div class="prayer-name" id="p-isha">xufton</div><div class="prayer-time" id="t-isha">--:--</div></div>
+            </div>
+        </div>
+
         <div class="glass-card faith-card">
-            <p class="text-prime" id="faith-text">
-                мой успех зависит только от Аллаха. на него я уповаю и к нему возвращаюсь.
-            </p>
+            <p class="text-prime" id="faith-text">muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman</p>
         </div>
 
-        <!-- КНОПКИ СВЯЗИ -->
-        <div class="action-grid">
-            <a href="https://t.me/mrzfvn" target="_blank" class="action-link tg-pro">
-                <span class="btn-icon">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-1-.65-.35-1 .22-1.62.15-.15 2.73-2.5 2.78-2.71.01-.03.01-.13-.05-.18-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
-                </span>
-                <span id="tg-text">Telegram</span>
-            </a>
-            <a href="https://instagram.com/mrzfvn" target="_blank" class="action-link insta-pro">
-                <span class="btn-icon">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                </span>
-                <span id="insta-text">Instagram</span>
-            </a>
-        </div>
-
-        <!-- ПОДВАЛ СТРАНИЦЫ (ВСЕ БУКВЫ БОЛЬШИЕ) -->
-        <div class="system-footer">
-            <div id="footer-copy">© 2026 ВСЕ ПРАВА ЗАЩИЩЕНЫ</div>
-            <div id="footer-status">ЗАКРЫТЫЙ ПРОФИЛЬ</div>
+        <div class="system-footer" id="footer-box">
+            <div id="footer-copy">© 2026 BARÇA HUQUQLAR HIMOYALANGAN</div>
+            <div id="footer-status">YOPIQ PROFIL</div>
         </div>
     </div>
+
     <script>
-        const translations = {
-            ru: {
-                status: "система активна",
-                title: "мирзакаримова.",
-                subtitle: "интерфейс.",
-                bio: "я студентка направления <strong>бизнес-управление</strong>, изучаю <strong>языки</strong> и иду по пути к статусу <strong>хафизы</strong>. для меня важен здоровый образ жизни, абсолютный порядок, внутренняя тишина, минимализм, мотивация и дисциплина — моя главная опора в создании своей жизни. я оберегаю себя от пустого времяпрепровождения и запретного. я ценю и оберегаю тех, кто рядом и поддерживает меня, но одиночество для меня всегда остаётся лучшим состоянием. закрытость личной жизни и автономное движение к целям — мой осознанный выбор.",
-                faith: "мой успех зависит только от Аллаха. на него я уповаю и к нему возвращаюсь.",
-                copy: "© 2026 ВСЕ ПРАВА ЗАЩИЩЕНЫ",
-                footerStatus: "ЗАКРЫТЫЙ ПРОФИЛЬ",
-                tg: "Telegram",
-                insta: "Instagram"
-            },
+        window.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.glass-card');
+            cards.forEach((c, i) => setTimeout(() => c.classList.add('visible'), i * 80));
+            setTimeout(() => document.getElementById('footer-box').classList.add('visible'), cards.length * 80);
+        });
+
+        const sunSvg = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+        const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+        function toggleTheme() {
+            document.documentElement.classList.toggle('light');
+            document.getElementById('theme-icon').innerHTML = document.documentElement.classList.contains('light') ? moonSvg : sunSvg;
+        }
+
+        const glow = document.getElementById('glow-bg'), board = document.getElementById('main-board');
+        document.addEventListener('mousemove', e => {
+            glow.style.setProperty('--mouse-x', e.clientX + 'px');
+            glow.style.setProperty('--mouse-y', e.clientY + 'px');
+            document.querySelectorAll('.glass-card').forEach(c => {
+                const r = c.getBoundingClientRect();
+                c.style.setProperty('--card-mouse-x', (e.clientX - r.left) + 'px');
+                c.style.setProperty('--card-mouse-y', (e.clientY - r.top) + 'px');
+            });
+            board.style.transform = `perspective(1500px) rotateY(${-(window.innerWidth/2 - e.pageX)/45}deg) rotateX(${(window.innerHeight/2 - e.pageY)/45}deg)`;
+        });
+        document.addEventListener('mouseleave', () => { board.style.transform = `perspective(1500px) rotateY(0deg) rotateX(0deg)`; });
+
+        const cvs = document.getElementById('gridCanvas'), ctx = cvs.getContext('2d');
+        let w, h, pts = [];
+        function init() {
+            w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight;
+            pts = Array.from({length: Math.floor((w*h)/22000)}, () => ({x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-.5)*.25, vy: (Math.random()-.5)*.25}));
+        }
+        function draw() {
+            ctx.clearRect(0,0,w,h);
+            const l = document.documentElement.classList.contains('light');
+            ctx.fillStyle = l ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.2)';
+            ctx.strokeStyle = l ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.04)';
+            pts.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>h) p.vy*=-1;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, 7); ctx.fill();
+                for(let j=i+1; j<pts.length; j++) if(Math.hypot(p.x-pts[j].x, p.y-pts[j].y)<100) { ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); }
+            });
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', init); init(); draw();
+
+        function updateClock() {
+            document.getElementById('live-time').innerText = new Intl.DateTimeFormat('ru-RU', {timeZone:'Asia/Tashkent', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date());
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        function setFallbackPrayers() {
+            const now = new Date();
+            document.getElementById('prayer-date').innerText = now.toLocaleDateString('ru-RU');
+            const fallback = { 't-fajr': '05:55', 't-dhuhr': '12:15', 't-asr': '15:05', 't-maghrib': '16:50', 't-isha': '18:20' };
+            Object.keys(fallback).forEach(id => document.getElementById(id).innerText = fallback[id]);
+        }
+
+        const d = new Date();
+        const dateStr = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+        fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=40.3842&longitude=71.7843&method=3&school=1`)
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.code === 200) {
+                    const t = res.data.timings;
+                    document.getElementById('t-fajr').innerText = t.Fajr.slice(0, 5);
+                    document.getElementById('t-dhuhr').innerText = t.Dhuhr.slice(0, 5);
+                    document.getElementById('t-asr').innerText = t.Asr.slice(0, 5);
+                    document.getElementById('t-maghrib').innerText = t.Maghrib.slice(0, 5);
+                    document.getElementById('t-isha').innerText = t.Isha.slice(0, 5);
+                    document.getElementById('prayer-date').innerText = res.data.date.gregorian.date;
+                } else {
+                    setFallbackPrayers();
+                }
+            })
+            .catch(() => setFallbackPrayers());
+
+        const T = {
             uz: {
-                status: "tizim faol",
-                title: "mirzakarimova.",
-                subtitle: "interfeys.",
-                bio: "men <strong>biznes boshqaruvi</strong> yo‘nalishi talabasiman, <strong>tillar</strong>ni o‘rganyapman va <strong>hofiza</strong>lik maqomi sari boryapman. men uchun sog'lom turmush tarzi, mutlaq tartib, ichki xotirjamlik, minimalizm, motivatsiya va intizom muhim — bular hayotimni qurishdagi bosh tayanchimdir. umrimni behuda o‘tkazishdan va haromdan uzoq yurishdan tiyilaman. yonimdagi, meni qo‘llab-quvvatlaydigan insonlarni qadrlayman va asrayman, ammo yolg‘izlik men uchun har doim eng afzal holatdir. shaxsiy hayot yopiqligi va maqsadlar sari mustaqil harakatlanish — mening anglangan tanlovimdir.",
-                faith: "muvaffaqiyatim faqat Allohga bogʻliq. ungagina tavakkul qildim, ungagina qaytaman",
-                copy: "© 2026 BARCHA HUQUQLAR HIMOYA LANGAN",
-                footerStatus: "YOPIQ PROFIL",
-                tg: "Telegram",
-                insta: "Instagram"
+                s: "tizim faol", sub: "interfeys.", t: "mirzakarimova.",
+                b: "men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillar</strong>ni puxta özlaştiş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e’zozlayman va asrayman, ammo yolğizlik men uçun har doim eng afzal holatdir. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.",
+                pt: "tamoyillar.",
+                pl: ["<span>01.</span> intizom va içki tartib", "<span>02.</span> halollik va kamtarlik", "<span>03.</span> şaxsiy hayot yopiqligi", "<span>04.</span> soğlom va minimalistik turmuş tarzi"],
+                c: "farğona • namoz vaqtlari", pr: ["bomdod", "peşin", "asr", "şom", "xufton"],
+                fa: "muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman",
+                cp: "© 2026 BARÇA HUQUQLAR HIMOYALANGAN", fs: "YOPIQ PROFIL"
+            },
+            ru: {
+                s: "система активна", sub: "интерфейс.", t: "мирзакаримова.",
+                b: "я студентка направления <strong>бизнес-управление</strong>. сейчас я усердно изучаю <strong>иностранные языки</strong> и иду по пути к статусу <strong>хафизы</strong>. ценить время и сторониться пустых дел — моя ежедневная привычка. я дорожу теми, кто рядом и поддерживает меня, и оберегаю их, но одиночество для меня всегда остаётся лучшим состоянием. тишина и автономное движение — мой осознанный выбор.",
+                pt: "принципы.",
+                pl: ["<span>01.</span> дисциплина и внутренний порядок", "<span>02.</span> честность и скромность", "<span>03.</span> закрытость личной жизни", "<span>04.</span> здоровый и минималистичный образ жизни"],
+                c: "фергана • время намаза", pr: ["фаджр", "зухр", "аср", "магриб", "иша"],
+                fa: "мой успех зависит только от Аллаха. на него одного я уповаю и к нему одному возвращаюсь",
+                cp: "© 2026 ВСЕ ПРАВА ЗАЩИЩЕНЫ", fs: "ЗАКРЫТЫЙ ПРОФИЛЬ"
             },
             en: {
-                status: "system active",
-                title: "mirzakarimova.",
-                subtitle: "interface.",
-                bio: "I am a <strong>management</strong> student, studying <strong>languages</strong> and walking the path to becoming a <strong>hafiza</strong>. A healthy lifestyle, absolute order, inner silence, minimalism, motivation, and discipline are essential to me — they are my main foundation in crafting my life. I guard myself against wasted time and the forbidden. I cherish and protect those who are near and support me, but solitude will always remain my best state. privacy of personal life and moving autonomously toward my goals is my conscious choice.",
-                faith: "my success comes only from Allah. in him I trust, and to him I return.",
-                copy: "© 2026 ALL RIGHTS RESERVED",
-                footerStatus: "PRIVATE PROFILE",
-                tg: "Telegram",
-                insta: "Instagram"
+                s: "system active", sub: "interface.", t: "mirzakarimova.",
+                b: "i am a <strong>business management</strong> student. currently, i am striving to master <strong>foreign languages</strong> and reach the status of <strong>hafiza</strong>. valuing time and avoiding idle pursuits is my daily habit. i cherish and protect those close to me who support me, yet solitude always remains my preferred state. silence and independent movement are my conscious choice.",
+                pt: "principles.",
+                pl: ["<span>01.</span> discipline and inner order", "<span>02.</span> honesty and humility", "<span>03.</span> privacy of personal life", "<span>04.</span> healthy and minimalist lifestyle"],
+                c: "fergana • prayer times", pr: ["fajr", "dhuhr", "asr", "maghrib", "isha"],
+                fa: "my success depends only on Allah. in him alone i trust, and to him alone i return",
+                cp: "© 2026 ALL RIGHTS RESERVED", fs: "PRIVATE PROFILE"
             },
             ar: {
-                status: "النظام نشط",
-                title: "ميرزاكاريموفا.",
-                subtitle: "واجهة.",
-                bio: "أنا طالبة في مجال <strong>إدارة الأعمال</strong>، أدرس <strong>اللغات</strong> وأمضي في طريقي لأصبح <strong>حافظة</strong> لكتاب الله. أسلوب الحياة الصحي، النظام المطلق، الهدوء الداخلي، التبسيط، التحفيز والانضباط أمر مهم بالنسبة لي — إنها ركيزتي الأساسية في بناء حياتي. أحمي نفسي من إضاعة الوقت ومن المحرمات. أقدر وأحمي أولئك الذين يقفون بجانبي ويدعمونني، لكن العزلة تظل دائمًا حالتي الأفضل. خصوصية الحياة الشخصية والتحرك المستقل نحو أهدافي هما اختياري الواعي.",
-                faith: "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ.",
-                copy: "© ٢٠٢٦ جميع الحقوق محفوظة",
-                footerStatus: "ملف شخصي مغلق",
-                tg: "تيليجرام",
-                insta: "إنستغرام"
+                s: "النظام نشط", sub: "واجهة.", t: "ميرزاكاريوفا.",
+                b: "أنا طالبة في تخصص <strong>إدارة الأعمال</strong>. أسعى حالياً لإتقان <strong>اللغات الأجنبية</strong> والوصول إلى مرتبة <strong>حافظة للقرآن</strong>. تقدير الوقت والابتعاد عن اللهو عادتي اليومية. أعتز بمن حولي ممن يدعمونني وأحفظهم، لكن العزلة تبقى دائماً حالتي المفضلة. الصمت والسعي المستقل هما اختياري الواعي.",
+                pt: "المبادئ.",
+                pl: ["<span>01.</span> الانضباط والنظام الداخلي", "<span>02.</span> الصدق والتواضع", "<span>03.</span> خصوصية الحياة الشخصية", "<span>04.</span> نمط حياة صحي وبسيط"],
+                c: "فرغانة • أوقات الصلاة", pr: ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"],
+                fa: "توفيقي يعتمد على الله وحده. عليه توكلت وإليه أنيب",
+                cp: "© 2026 جميع الحقوق محفوظة", fs: "ملف شخصي مغلق"
             },
             tr: {
-                status: "sistem aktif",
-                title: "mirzakarimova.",
-                subtitle: "arayüz.",
-                bio: "ben bir <strong>işletme</strong> öğrencisiyim, <strong>diller</strong> öğreniyorum ve <strong>hafize</strong>lik makamı yolunda ilerliyorum. benim için sağlıklı bir yaşam tarzı, mutlak düzen, içsel sessizlik, minimalizm, motivasyon ve disiplin önemlidir — bunlar kendi hayatımı inşa etmedeki en büyük dayanağımdır. kendimi boş zaman geçirmekten ve haramdan koruyorum. yanımda olan ve beni destekleyenleri takdir ediyor ve koruyorum, ancak yalnızlık benim için her zaman en hayırlı durumdur. özel hayatın gizliliği ve hedeflere doğru bağımsız hareket etmek benim bilinçli seçimimdir.",
-                faith: "başarım ancak Allah'ın yardımıyladır. yalnız o'na dayandım ve yalnız o'na döneceğim.",
-                copy: "© 2026 TÜM HAKLARI SAKLIDIR",
-                footerStatus: "GİZLİ PROFİL",
-                tg: "Telegram",
-                insta: "Instagram"
+                s: "sistem aktif", sub: "arayüz.", t: "mirzakarimova.",
+                b: "<strong>işletme yönetimi</strong> bölümü öğrencisiyim. şu anda <strong>yabancı dilleri</strong> en iyi şekilde öğrenmek ve <strong>hafızlık</strong> makamına ulaşmak yolunda ilerliyorum. zamanın kıymetini bilmek ve boş işlerden uzak durmak günlük alışkanlığımdır. yanımda olan ve beni destekleyen insanlara değer verir ve onları korurum, ancak yalnızlık benim için her zaman en güzel haldir. sessizlik ve bağımsız ilerleyiş bilinçli seçimimdir.",
+                pt: "ilkeler.",
+                pl: ["<span>01.</span> disiplin ve iç düzen", "<span>02.</span> dürüstlük ve tevazu", "<span>03.</span> özel hayatın gizliliği", "<span>04.</span> sağlıklı ve minimalist yaşam tarzı"],
+                c: "fergana • namaz vakitleri", pr: ["imsak", "öğle", "ikindi", "akşam", "yatsı"],
+                fa: "başarım yalnızca Allah'a bağlıdır. yalnız ona tevekkül ettim ve yalnız ona dönerim",
+                cp: "© 2026 TÜM HAKLARI SAKLIDIR", fs: "GİZLİ PROFİL"
             },
             fr: {
-                status: "noyau actif",
-                title: "mirzakarimova.",
-                subtitle: "interface.",
-                bio: "je suis étudiante en <strong>management</strong>, j'étudie les <strong>langues</strong> et je chemine vers le statut de <strong>hafiza</strong>. un mode de vie sain, un ordre absolu, le silence intérieur, le minimalisme, la motivation et la discipline sont essentiels pour moi — ils sont mon pilier pour bâtir ma propre vie. je me préserve du temps perdu et de l'interdit. je chéris et protège ceux qui sont à mes côtés et me soutiennent, mais la solitude restera toujours mon meilleur état. la confidentialité de ma vie privée et le fait de progresser de manière autonome vers mes objectifs est mon choix conscient.",
-                faith: "ma réussite ne dépend que d'Allah. en lui je place ma confiance, et c'est vers lui que je reviens.",
-                copy: "© 2026 TOUS DROITS RÉSERVÉS",
-                footerStatus: "PROFIL PRIVÉ",
-                tg: "Telegram",
-                insta: "Instagram"
+                s: "système actif", sub: "interface.", t: "mirzakarimova.",
+                b: "je suis étudiante en <strong>gestion d'entreprise</strong>. actuellement, je m'efforce de maîtriser les <strong>langues étrangères</strong> et d'atteindre le statut de <strong>hafiza</strong>. valoriser le temps et éviter les occupations vaines est mon habitude quotidienne. je chéris et protège ceux qui me soutiennent, mais la solitude reste toujours mon état préféré. le silence et l'avancement autonome sont mon choix conscient.",
+                pt: "principes.",
+                pl: ["<span>01.</span> discipline et ordre intérieur", "<span>02.</span> honnêteté et humilité", "<span>03.</span> confidentialité de la vie privée", "<span>04.</span> mode de vie sain et minimaliste"],
+                c: "fergana • heures de prière", pr: ["fajr", "dhuhr", "asr", "maghrib", "isha"],
+                fa: "ma réussite ne dépend que d'Allah. en lui seul je place ma confiance et vers lui seul je retourne",
+                cp: "© 2026 TOUS DROITS RÉSERVÉS", fs: "PROFIL PRIVÉ"
             }
         };
 
-        function switchLang(lang) {
-            document.querySelectorAll('.lang-btn').forEach(btn => {
-                btn.classList.remove('active');
-                if(btn.textContent.toLowerCase() === lang) { btn.classList.add('active'); }
+        function switchLang(l) {
+            const d = T[l] || T.uz;
+            document.getElementById('main-board').classList.toggle('rtl', l === 'ar');
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase() === l));
+            document.querySelectorAll('.glass-card').forEach(c => {
+                c.classList.remove('flash-active');
+                void c.offsetWidth;
+                c.classList.add('flash-active');
             });
-
-            const board = document.getElementById('main-board');
-            if (lang === 'ar') { board.classList.add('rtl'); } else { board.classList.remove('rtl'); }
-
-            // Интерактивная легкая вспышка контуров карточек Bento
-            document.querySelectorAll('.glass-card').forEach(card => {
-                card.classList.remove('flash-active');
-                void card.offsetWidth;
-                card.classList.add('flash-active');
-            });
-
-            document.getElementById('status-text').textContent = translations[lang].status;
-            document.getElementById('main-title-text').textContent = translations[lang].title;
-            document.getElementById('subtitle-text').textContent = translations[lang].subtitle;
-            document.getElementById('bio-text').innerHTML = translations[lang].bio;
-            document.getElementById('faith-text').innerHTML = translations[lang].faith;
-            document.getElementById('footer-copy').textContent = translations[lang].copy;
-            document.getElementById('footer-status').textContent = translations[lang].footerStatus;
-            document.getElementById('tg-text').textContent = translations[lang].tg;
-            document.getElementById('insta-text').textContent = translations[lang].insta;
+            document.getElementById('status-text').innerText = d.s;
+            document.getElementById('subtitle-text').innerText = d.sub;
+            document.getElementById('main-title-text').innerText = d.t;
+            document.getElementById('bio-text').innerHTML = d.b;
+            document.getElementById('principles-title').innerText = d.pt;
+            document.getElementById('principles-list').innerHTML = d.pl.map(i => `<li>${i}</li>`).join('');
+            document.getElementById('prayer-city').innerText = d.c;
+            ['p-fajr', 'p-dhuhr', 'p-asr', 'p-maghrib', 'p-isha'].forEach((id, i) => document.getElementById(id).innerText = d.pr[i]);
+            document.getElementById('faith-text').innerText = d.fa;
+            document.getElementById('footer-copy').innerText = d.cp;
+            document.getElementById('footer-status').innerText = d.fs;
         }
-
-        // Поочередное плавное появление блоков при первой загрузке
-        document.addEventListener('DOMContentLoaded', () => {
-            const cards = document.querySelectorAll('.glass-card, .action-grid');
-            cards.forEach((card, index) => {
-                setTimeout(() => { card.classList.add('visible'); }, index * 50);
-            });
-            setTimeout(() => { document.querySelector('.system-footer').classList.add('visible'); }, cards.length * 50);
-        });
-
-        // Трекинг точного положения курсора или пальца на экране
-        const glassCards = document.querySelectorAll('.glass-card');
-        function handlePointerMove(clientX, clientY) {
-            document.documentElement.style.setProperty('--mouse-x', `${clientX}px`);
-            document.documentElement.style.setProperty('--mouse-y', `${clientY}px`);
-            
-            glassCards.forEach(card => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--card-mouse-x', `${clientX - rect.left}px`);
-                card.style.setProperty('--card-mouse-y', `${clientY - rect.top}px`);
-            });
-        }
-
-        window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) handlePointerMove(e.touches.clientX, e.touches.clientY);
-        }, { passive: true });
-
-        // Деликатный 3D-наклон Bento-панели (работает исключительно на ПК)
-        const mainBoard = document.getElementById('main-board');
-        window.addEventListener('mousemove', (e) => {
-            if (window.innerWidth > 768) {
-                const rx = -(e.clientY - window.innerHeight / 2) / 75;
-                const ry = (e.clientX - window.innerWidth / 2) / 75;
-                mainBoard.style.transform = `perspective(1500px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-            }
-        });
-        window.addEventListener('mouseleave', () => {
-            mainBoard.style.transform = `perspective(1500px) rotateX(0deg) rotateY(0deg)`;
-        });
-
-        // Высокопроизводительная отрисовка бэкграунд-сетки на Canvas
-        const canvas = document.getElementById('gridCanvas');
-        const ctx = canvas.getContext('2d');
-        const gridSize = 40; 
-        let mouse = { x: null, y: null };
-
-        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-        window.addEventListener('touchmove', (e) => { 
-            if (e.touches.length > 0) { mouse.x = e.touches.clientX; mouse.y = e.touches.clientY; } 
-        }, { passive: true });
-        window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
-        window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
-
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.addEventListener('resize', resize);
-        resize();
-
-        function drawGrid() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.012)'; 
-            ctx.lineWidth = 1;
-
-            for (let x = 0; x < canvas.width; x += gridSize) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += gridSize) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
-
-            if (mouse.x !== null && mouse.y !== null) {
-                const radius = 90;
-                for (let x = 0; x < canvas.width; x += gridSize) {
-                    for (let y = 0; y < canvas.height; y += gridSize) {
-                        const dist = Math.sqrt((mouse.x - x)**2 + (mouse.y - y)**2);
-                        if (dist < radius) {
-                            ctx.fillStyle = `rgba(255, 255, 255, ${(1 - dist / radius) * 0.12})`;
-                            ctx.beginPath(); ctx.arc(x, y, 1.1, 0, Math.PI * 2); ctx.fill();
-                        }
-                    }
-                }
-            }
-            requestAnimationFrame(drawGrid);
-        }
-        drawGrid();
     </script>
 </body>
 </html>
