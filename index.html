@@ -8,41 +8,40 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='18' fill='%23888'/></svg>">
   <style>
     :root {
-      --bg: #f6f5f1;
-      --grid: rgba(0, 0, 0, 0.035);
+      --bg: #f4f3ef;
+      --grid: rgba(0, 0, 0, 0.038);
       --card-bg: rgba(255, 255, 255, 0.85);
       --card-border: rgba(0, 0, 0, 0.08);
       --card-hover: rgba(0, 0, 0, 0.22);
       --text: #141414;
-      --text-soft: #484848;
-      --muted: #8a8780;
+      --text-soft: #3d3d3d;
+      --muted: #66635c;
       --accent: #000000;
-      --divider: rgba(0, 0, 0, 0.06);
+      --divider: rgba(0, 0, 0, 0.07);
       --glow: rgba(0, 0, 0, 0.035);
-      --shadow: rgba(0, 0, 0, 0.06);
       --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       --mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
     }
 
     body.dark {
-      --bg: #050505;
+      --bg: #060606;
       --grid: rgba(255, 255, 255, 0.03);
-      --card-bg: rgba(15, 15, 15, 0.72);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-hover: rgba(255, 255, 255, 0.22);
-      --text: #f0f0f0;
-      --text-soft: #a3a3a3;
-      --muted: #5a5a5a;
+      --card-bg: rgba(16, 16, 16, 0.78);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(255, 255, 255, 0.24);
+      --text: #f2f2f2;
+      --text-soft: #b8b8b8;
+      --muted: #8a8a8a;
       --accent: #ffffff;
-      --divider: rgba(255, 255, 255, 0.06);
+      --divider: rgba(255, 255, 255, 0.07);
       --glow: rgba(255, 255, 255, 0.055);
-      --shadow: rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -56,7 +55,7 @@
       font-size: 13.5px;
       line-height: 1.65;
       padding: 36px 16px 60px;
-      max-width: 420px;
+      max-width: 430px;
       margin: 0 auto;
       min-height: 100vh;
       transition: background-color 0.4s ease, color 0.4s ease;
@@ -91,34 +90,36 @@
       border-radius: 14px;
       padding: 18px 20px;
       margin-bottom: 12px;
-      transition: border-color 0.3s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background-color 0.4s ease;
-      opacity: 0;
-      transform: translateY(12px);
-      animation: reveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.4s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: floatCard 5.5s ease-in-out infinite;
     }
 
     .card:hover {
       border-color: var(--card-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px var(--shadow);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
     }
 
-    /* Эффект лёгкого сжатия/наклона при нажатии на карточки */
-    .card:active,
-    .interactive-card:active {
-      transform: scale(0.975) translateY(1px);
-      transition: transform 0.12s ease;
+    body.dark .card:hover {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
     }
 
-    @keyframes reveal {
-      to { opacity: 1; transform: translateY(0); }
+    .card:active {
+      transform: scale(0.975) translateY(2px) !important;
+      animation-play-state: paused;
     }
 
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* Top Bar */
     .top-card {
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-family: var(--mono);
       font-size: 10.5px;
       color: var(--muted);
@@ -127,9 +128,11 @@
     .status {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .dot-live {
@@ -138,27 +141,31 @@
       border-radius: 50%;
       background-color: #141414;
       animation: pulse 2s infinite;
+      flex-shrink: 0;
     }
 
     body.dark .dot-live {
       background-color: #ffffff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
+      50% { opacity: 0.3; }
     }
 
     .controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .lang-switch {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .lang-btn {
@@ -169,6 +176,7 @@
       font-size: 10.5px;
       text-transform: uppercase;
       cursor: pointer;
+      padding: 2px 1px;
       transition: color 0.2s ease, transform 0.15s ease;
     }
 
@@ -177,7 +185,7 @@
       font-weight: 600;
     }
 
-    .lang-btn:active {
+    .lang-btn:active, .theme-btn:active {
       transform: scale(0.9);
     }
 
@@ -190,6 +198,7 @@
       align-items: center;
       padding: 2px;
       transition: color 0.2s ease, transform 0.35s ease;
+      flex-shrink: 0;
     }
 
     .theme-btn:hover {
@@ -210,7 +219,6 @@
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--accent);
-      transition: opacity 0.2s ease;
     }
 
     .bio {
@@ -243,8 +251,12 @@
       color: var(--accent);
     }
 
+    body[dir="rtl"] .principles li:hover {
+      transform: translateX(-4px);
+    }
+
     .principles li:active {
-      transform: scale(0.985) translateX(2px);
+      transform: scale(0.98);
     }
 
     .principles li:last-child {
@@ -261,7 +273,6 @@
 
     .ayah-card {
       cursor: pointer;
-      user-select: none;
     }
 
     .ayah-inner {
@@ -322,13 +333,36 @@
     body[dir="rtl"] {
       text-align: right;
     }
+
+    /* Mobile Responsiveness (<= 400px) */
+    @media (max-width: 400px) {
+      body {
+        padding: 20px 12px 44px;
+      }
+      .top-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+      .controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .card {
+        padding: 16px 16px;
+      }
+      h1 {
+        font-size: 18.5px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="cursor-glow" id="cursor-glow"></div>
 
   <div class="container">
-    <header class="card top-card" style="animation-delay: 0.05s;">
+    <header class="card top-card" style="animation-delay: 0s;">
       <div class="status">
         <span class="dot-live"></span>
         <span id="status-text">tizim faol</span>
@@ -336,7 +370,7 @@
         <span id="live-clock">--:--</span>
       </div>
       <div class="controls">
-        <nav class="lang-switch">
+        <nav class="lang-switch" aria-label="Language switcher">
           <button class="lang-btn active" data-lang="uz">uz</button>
           <button class="lang-btn" data-lang="ru">ru</button>
           <button class="lang-btn" data-lang="en">en</button>
@@ -344,7 +378,7 @@
           <button class="lang-btn" data-lang="tr">tr</button>
           <button class="lang-btn" data-lang="fr">fr</button>
         </nav>
-        <button class="theme-btn" id="theme-toggle" title="Mavzuni o'zgartirish" aria-label="Toggle theme">
+        <button class="theme-btn" id="theme-toggle" title="Tema" aria-label="Toggle theme">
           <svg id="theme-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
@@ -353,21 +387,21 @@
     </header>
 
     <main>
-      <section class="card interactive-card" style="animation-delay: 0.1s;">
+      <section class="card" style="animation-delay: 0.7s;">
         <span class="label" id="lbl-interface">interfeys.</span>
         <h1 id="profile-name">mirzakarimova.</h1>
       </section>
 
-      <section class="card interactive-card" style="animation-delay: 0.16s;">
+      <section class="card" style="animation-delay: 1.4s;">
         <p class="bio" id="bio-text"></p>
       </section>
 
-      <section class="card interactive-card" style="animation-delay: 0.22s;">
+      <section class="card" style="animation-delay: 2.1s;">
         <span class="label" id="lbl-principles">tamoyillar.</span>
         <ul class="principles" id="principles-list"></ul>
       </section>
 
-      <section class="card interactive-card ayah-card" id="ayah-card" style="animation-delay: 0.28s;">
+      <section class="card ayah-card" id="ayah-card" style="animation-delay: 2.8s;">
         <div class="ayah-inner" id="ayah-inner">
           <div class="ayah-meta">
             <span class="refresh-dot"></span>
@@ -379,7 +413,7 @@
     </main>
 
     <footer>
-      <div class="card interactive-card quote-card" style="animation-delay: 0.34s;" id="static-quote"></div>
+      <div class="card quote-card" style="animation-delay: 3.5s;" id="static-quote"></div>
       <div class="footer-meta">
         <span>2026 • fergana, uz</span>
         <span id="closed-profile">yopiq profil</span>
@@ -394,12 +428,12 @@
         status: "tizim faol",
         interface: "interfeys.",
         name: "mirzakarimova.",
-        bio: "men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillarni</strong> puxta özlaştiriş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e'zozlayman va asrayman, şuningdek, fikrlaş va ilm oliş uçun xotirjam xolvatni qadrlayman. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.",
+        bio: "men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillarni</strong> puxta özlaştiriş va <strong>hofizalik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni qadrlayman va asrayman, şuningdek, fikrlaş va ilm oliş uçun sokin muhitni afzal köraman. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.",
         principlesLabel: "tamoyillar.",
         principles: [
-          "intizom va sog‘lom tartib",
+          "intizom va içki tartib",
           "halollik va kamtarlik",
-          "şaxsiy hayot yopiqligi"
+          "yopiq va minimalistik hayot tarzi"
         ],
         staticQuote: "muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman.",
         closed: "yopiq profil"
@@ -409,12 +443,12 @@
         status: "система активна",
         interface: "интерфейс.",
         name: "мирзакаримова.",
-        bio: "я студентка направления <strong>бизнес-управление</strong>. сейчас сосредоточена на глубоком изучении <strong>иностранных языков</strong> и на пути к статусу <strong>хафиза</strong>. ценить время и избегать пустых дел — моя ежедневная привычка. я дорожу близкими, которые меня поддерживают, и при этом высоко ценю спокойное уединение для размышлений и учёбы. тишина и самостоятельность — мой осознанный выбор.",
+        bio: "я студентка направления <strong>бизнес-управление</strong>. сейчас сосредоточена на глубоком изучении <strong>иностранных языков</strong> и на пути к статусу <strong>хафиза</strong>. ценить время и избегать пустых дел — моя ежедневная привычка. я дорожу близкими, которые меня поддерживают, и при этом предпочитаю спокойную обстановку для размышлений и учёбы. тишина и самостоятельность — мой осознанный выбор.",
         principlesLabel: "принципы.",
         principles: [
-          "дисциплина и здоровый порядок",
+          "дисциплина и внутренний порядок",
           "искренность и скромность",
-          "закрытость личной жизни"
+          "закрытый и минималистичный образ жизни"
         ],
         staticQuote: "мой успех зависит только от Аллаха. на Него одного я уповаю и к Нему обращаюсь.",
         closed: "закрытый профиль"
@@ -424,12 +458,12 @@
         status: "system active",
         interface: "interface.",
         name: "mirzakarimova.",
-        bio: "i am a <strong>business management</strong> student. currently dedicated to mastering <strong>foreign languages</strong> and striving toward <strong>hifz</strong>. valuing time and abstaining from idle pursuits is my daily habit. i cherish the supportive people around me, while deeply appreciating quiet solitude for reflection and study. silence and independent movement are my conscious choices.",
+        bio: "i am a <strong>business management</strong> student. currently dedicated to mastering <strong>foreign languages</strong> and striving toward <strong>hifz</strong>. valuing time and abstaining from idle pursuits is my daily habit. i cherish the supportive people around me, while preferring a quiet environment for reflection and study. silence and independent movement are my conscious choices.",
         principlesLabel: "principles.",
         principles: [
-          "discipline and healthy order",
+          "discipline and inner order",
           "honesty and humility",
-          "privacy of personal life"
+          "private and minimalist lifestyle"
         ],
         staticQuote: "my success is only by Allah. upon Him i have relied, and to Him i return.",
         closed: "private profile"
@@ -439,12 +473,12 @@
         status: "النظام نشط",
         interface: "الواجهة.",
         name: "ميرزاكريموفا.",
-        bio: "أنا طالبة في تخصص <strong>إدارة الأعمال</strong>. أسعى حالياً لإتقان <strong>اللغات الأجنبية</strong> وأسير في طريق <strong>حفظ القرآن الكريم</strong>. تقدير الوقت والابتعاد عن اللغو عادة يومية لي. أُقدّر من حولي ممن يدعمونني، كما أعتز بالخلوة الهادئة للتفكر وطلب العلم. الصمت والاستقلالية هما اختياري الواعي.",
+        bio: "أنا طالبة في تخصص <strong>إدارة الأعمال</strong>. أسعى حالياً لإتقان <strong>اللغات الأجنبية</strong> وأسير في طريق <strong>حفظ القرآن الكريم</strong>. تقدير الوقت والابتعاد عن اللغو عادة يومية لي. أُقدّر من حولي ممن يدعمونني، كما أُفضّل الأجواء الهادئة للتفكر وطلب العلم. الصمت والاستقلالية هما اختياري الواعي.",
         principlesLabel: "المبادئ.",
         principles: [
-          "الانضباط والنظام الصحي",
+          "الانضباط والنظام الداخلي",
           "الصدق والتواضع",
-          "خصوصية الحياة الشخصية"
+          "نمط حياة خاص وبسيط"
         ],
         staticQuote: "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ.",
         closed: "ملف خاص"
@@ -454,12 +488,12 @@
         status: "sistem aktif",
         interface: "arayüz.",
         name: "mirzakarimova.",
-        bio: "<strong>işletme yönetimi</strong> bölümü öğrencisiyim. şu anda <strong>yabancı dilleri</strong> derinlemesine öğrenmeye ve <strong>hafızlık</strong> yolunda ilerlemeye odaklanıyorum. zamanın kıymetini bilmek ve boş işlerden kaçınmak günlük alışkanlığımdır. beni destekleyen yakınlarıma değer veririm; bununla birlikte tefekkür ve ilim için sakin yalnızlığı severim. sessizlik ve bağımsız hareket etmek bilinçli tercihimdir.",
+        bio: "<strong>işletme yönetimi</strong> bölümü öğrencisiyim. şu anda <strong>yabancı dilleri</strong> derinlemesine öğrenmeye ve <strong>hafızlık</strong> yolunda ilerlemeye odaklanıyorum. zamanın kıymetini bilmek ve boş işlerden kaçınmak günlük alışkanlığımdır. beni destekleyen yakınlarıma değer veririm; bununla birlikte tefekkür ve ilim için sakin bir ortamı tercih ederim. sessizlik ve bağımsız hareket etmek bilinçli tercihimdir.",
         principlesLabel: "ilkeler.",
         principles: [
-          "disiplin ve sağlıklı düzen",
+          "disiplin ve iç düzen",
           "dürüstlük ve tevazu",
-          "özel hayatın gizliliği"
+          "gizli ve minimalist yaşam tarzı"
         ],
         staticQuote: "başarım ancak Allah'ın yardımı iledir. yalnız O'na dayandım ve yalnız O'na döneceğim.",
         closed: "gizli profil"
@@ -469,12 +503,12 @@
         status: "système actif",
         interface: "interface.",
         name: "mirzakarimova.",
-        bio: "je suis étudiante en <strong>gestion d'entreprise</strong>. je me consacre actuellement à la maîtrise des <strong>langues étrangères</strong> et au cheminement vers le <strong>hifz</strong>. valoriser le temps et éviter les futilités est mon habitude quotidienne. je chéris mes proches qui me soutiennent, tout en appréciant la solitude calme pour la réflexion et l'étude. le silence et l'indépendance sont mes choix conscients.",
+        bio: "je suis étudiante en <strong>gestion d'entreprise</strong>. je me consacre actuellement à la maîtrise des <strong>langues étrangères</strong> et au cheminement vers le <strong>hifz</strong>. valoriser le temps et éviter les futilités est mon habitude quotidienne. je chéris mes proches qui me soutiennent, tout en préférant un environnement calme pour la réflexion et l'étude. le silence et l'indépendance sont mes choix conscients.",
         principlesLabel: "principes.",
         principles: [
-          "discipline et ordre sain",
+          "discipline et ordre intérieur",
           "honnêteté et humilité",
-          "confidentialité de la vie privée"
+          "mode de vie privé et minimaliste"
         ],
         staticQuote: "ma réussite ne dépend que d'Allah. en Lui je place ma confiance, et c'est vers Lui que je reviens.",
         closed: "profil privé"
@@ -486,7 +520,7 @@
         ref: { uz: "asr surasi, 1–3-oyatlar", ru: "сура аль-аср, 1–3", en: "surah al-asr, 1–3", ar: "سورة العصر، ١-٣", tr: "asr suresi, 1–3", fr: "sourate al-asr, 1–3" },
         text: {
           uz: "«asr (vaqt) bilan qasamki, albatta, inson ziyon-baxtsizlikdadir. magar iymon keltirganlar va solih amallar qilganlar, bir-birlarini haq yölga tavsiya etganlar va bir-birlarini sabrga tavsiya etganlar bundan mustasnodir».",
-          ru: "«клянусь предвечерним временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение».",
+          ru: "«клянусь временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение».",
           en: "«by time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience».",
           ar: "«وَالْعَصْرِ * إِنَّ الْإِنسَانَ لَفِي خُسْرٍ * إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ».",
           tr: "«asra yemin olsun ki, insan gerçekten ziyandadır. ancak iman edip salih ameller işleyenler, birbirlerine hakkı ve sabrı tavsiye edenler başka».",
@@ -582,36 +616,14 @@
         }
       },
       {
-        ref: { uz: "muminun surasi, 1–3-oyatlar", ru: "сура аль-муминун, 1–3", en: "surah al-mu'minun, 1–3", ar: "سورة المؤمنون، ١-٣", tr: "mü'minun suresi, 1–3", fr: "sourate al-mouminoune, 1–3" },
+        ref: { uz: "ankabut surasi, 69-oyat", ru: "сура аль-анкабут, 69", en: "surah al-ankabut, 69", ar: "سورة العنكبوت، ٦٩", tr: "ankebût suresi, 69", fr: "sourate al-ankabout, 69" },
         text: {
-          uz: "«darhaqiqat, möminlar najot topdilar. ular namozlarida xuşu' qiluvçilardir. ular behuda (söz va iş)lardan yuz ögiruvçilardir».",
-          ru: "«воистину, преуспели верующие, которые смиренны во время своих намазов, которые отворачиваются от всего праздного».",
-          en: "«certainly will the believers have succeeded: they who are during their prayer humbly submissive and they who turn away from ill speech».",
-          ar: "«قَدْ أَفْلَحَ الْمُؤْمِنُونَ * الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ * وَالَّذِينَ هُمْ عَنِ اللَّغْوِ مُعْرِضُونَ».",
-          tr: "«gerçekten müminler kurtuluşa ermiştir. onlar ki namazlarında derin saygı içindedirler. onlar ki faydasız işlerden ve boş sözlerden yüz çevirirler».",
-          fr: "«bienheureux sont certes les croyants, ceux qui sont humbles dans leur salat, qui se détournent des futilités»."
-        }
-      },
-      {
-        ref: { uz: "ankabut surasi, 69-oyat", ru: "сура аль-анкабут, 69", en: "surah al-ankabut, 69", ar: "سورة العنكبوت، ٦٩", tr: "ankebut suresi, 69", fr: "sourate al-ankabout, 69" },
-        text: {
-          uz: "«bizning (yölimiz)da jihod (harakat) qilganlarni, albatta, öz yöllarimizga hidoyat qilurmiz. albatta, alloh çiroyli amal qiluvçilar bilandir».",
-          ru: "«а тех, которые усердствуют ради Нас, Мы непременно поведём Нашими путями. Воистину, Аллах — с творящими добро».",
-          en: "«and those who strive for Us – We will surely guide them to Our ways. and indeed, Allah is with the doers of good».",
-          ar: "«وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ».",
-          tr: "«bizim uğrumuzda cihad edenleri elbette kendi yollarımıza eriştireceğiz. hiç şüphe yok ki Allah iyi davrananlarla beraberdir».",
-          fr: "«et quant à ceux qui luttent pour Notre cause, Nous les guiderons certes sur Nos sentiers. Allah est en vérité avec les bienfaisants»."
-        }
-      },
-      {
-        ref: { uz: "fussilat surasi, 30-oyat", ru: "сура фуссилат, 30", en: "surah fussilat, 30", ar: "سورة فصلت، ٣٠", tr: "fussilet suresi, 30", fr: "sourate foussilat, 30" },
-        text: {
-          uz: "«albatta: „robbimiz allohdir“, deb, söngra ustivor (mustahkam) turgan zotlarning oldiga fariştalar tuşib: „qörqmanglar va ğamgin bölmanglar“, derlar».",
-          ru: "«поистине, к тем, которые сказали: „Наш Господь — Аллах“, а затем были стойки, нисходят ангелы: „Не бойтесь и не печальтесь“».",
-          en: "«indeed, those who have said, „Our Lord is Allah“ and then remained on a right course – the angels will descend upon them, saying, „Do not fear and do not grieve“».",
-          ar: "«إِنَّ الَّذِينَ قَالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقَامُوا تَتَنَزَّلُ عَلَيْهِمُ الْمَلَائِكَةُ أَلَّا تَخَافُوا وَلَا تَحْزَنُوا».",
-          tr: "«şüphesiz „Rabbimiz Allah'tır“ deyip sonra dosdoğru yolda yürüyenlerin üzerine melekler iner ve „korkmayın, üzülmeyin“ derler».",
-          fr: "«ceux qui disent : „Notre Seigneur est Allah“, et qui se tiennent dans le droit chemin, les Anges descendent sur eux : „N'ayez pas peur et ne soyez pas affligés“»."
+          uz: "«bizning yölimizda jihod (harakat) qilganlarni albatta öz yöllarimizga hidoyat qilurmiz».",
+          ru: "«а тех, которые усердствуют ради Нас, Мы непременно наставим на Наши пути».",
+          en: "«and those who strive for Us – We will surely guide them to Our ways».",
+          ar: "«وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا».",
+          tr: "«bizim uğrumuzda cihad edenleri elbette kendi yollarımıza eriştireceğiz».",
+          fr: "«et quant à ceux qui luttent pour Notre cause, Nous les guiderons certes sur Nos sentiers»."
         }
       }
     ];
@@ -665,12 +677,12 @@
 
     const themeBtn = document.getElementById("theme-toggle");
     const themeIcon = document.getElementById("theme-icon");
-    const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
-    const sunSvg = `<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>`;
+    const moonSVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    const sunSVG = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
 
     themeBtn.addEventListener("click", () => {
       const isDark = document.body.classList.toggle("dark");
-      themeIcon.innerHTML = isDark ? sunSvg : moonSvg;
+      themeIcon.innerHTML = isDark ? sunSVG : moonSVG;
     });
 
     const glow = document.getElementById("cursor-glow");
