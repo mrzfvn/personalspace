@@ -1,446 +1,610 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>personal space — mirzakarimova.</title>
-    <style>
-        :root {
-            --bg-color: #050505;
-            --card-bg: rgba(14, 14, 16, 0.55);
-            --card-hover-bg: rgba(18, 18, 20, 0.65);
-            --card-border: rgba(255, 255, 255, 0.05);
-            --card-hover-border: rgba(255, 255, 255, 0.15);
-            --accent-glow: rgba(255, 255, 255, 0.03);
-            --card-glow: rgba(255, 255, 255, 0.04);
-            --text-main: #ffffff;
-            --text-body: #d1d1d1;
-            --text-muted: #555555;
-            --accent-line: #ffffff;
-        }
-        html.light {
-            --bg-color: #f4f4f6;
-            --card-bg: rgba(255, 255, 255, 0.72);
-            --card-hover-bg: rgba(255, 255, 255, 0.88);
-            --card-border: rgba(0, 0, 0, 0.07);
-            --card-hover-border: rgba(0, 0, 0, 0.18);
-            --accent-glow: rgba(0, 0, 0, 0.03);
-            --card-glow: rgba(0, 0, 0, 0.035);
-            --text-main: #111111;
-            --text-body: #2c2c2e;
-            --text-muted: #888888;
-            --accent-line: #111111;
-        }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            letter-spacing: -0.02em;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
-            position: relative;
-            padding: 20px 12px;
-            transition: background-color 0.4s ease, color 0.4s ease;
-        }
-        #glow-bg {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            background: radial-gradient(circle 240px at var(--mouse-x, -1000px) var(--mouse-y, -1000px), var(--accent-glow), transparent 80%);
-        }
-        canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            pointer-events: none;
-        }
-        .promax-wrapper {
-            position: relative;
-            z-index: 3;
-            width: 100%;
-            max-width: 345px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            transform-style: preserve-3d;
-            transform: perspective(1500px);
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .promax-wrapper.rtl { direction: rtl; }
-        .glass-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 12px;
-            padding: 14px 16px;
-            position: relative;
-            overflow: hidden;
-            opacity: 0;
-            transform: translateY(8px);
-            transition: border-color 0.4s, background-color 0.4s, opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
-        }
-        .glass-card.visible { opacity: 1; transform: translateY(0); }
-        .glass-card.flash-active { animation: neonPulse 0.5s ease-out; }
-        @keyframes neonPulse {
-            0% { border-color: var(--accent-line); box-shadow: 0 0 12px rgba(255, 255, 255, 0.12); }
-            100% { border-color: var(--card-border); box-shadow: none; }
-        }
-        .glass-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle 110px at var(--card-mouse-x, -500px) var(--card-mouse-y, -500px), var(--card-glow), transparent 80%);
-            pointer-events: none;
-            z-index: 1;
-        }
-        .glass-card:hover { border-color: var(--card-hover-border); background: var(--card-hover-bg); }
-        .status-bar { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); border-radius: 10px; }
-        .promax-wrapper.rtl .status-bar { direction: ltr; }
-        .status-online { display: flex; align-items: center; gap: 5px; color: var(--text-main); font-weight: 600; }
-        .status-dot { width: 4px; height: 4px; background: var(--text-main); border-radius: 50%; box-shadow: 0 0 6px var(--text-main); animation: pulse 2.5s infinite; }
-        .right-controls { display: flex; align-items: center; gap: 8px; position: relative; z-index: 5; }
-        .lang-switcher { display: flex; gap: 5px; font-size: 0.55rem; font-weight: 700; }
-        .lang-btn { color: var(--text-muted); cursor: pointer; transition: color 0.2s; text-transform: uppercase; }
-        .lang-btn.active { color: var(--text-main); border-bottom: 1px solid var(--text-main); padding-bottom: 1px; }
-        .theme-toggle { background: transparent; border: 1px solid var(--card-border); color: var(--text-main); width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.2s; }
-        .theme-toggle:hover { border-color: var(--card-hover-border); }
-        .subtitle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
-        .subtitle { font-size: 0.58rem; text-transform: lowercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 700; }
-        h1.main-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text-main); }
-        .text-prime { font-size: 0.8rem; line-height: 1.55; color: var(--text-body); position: relative; z-index: 2; text-align: left; }
-        .promax-wrapper.rtl .text-prime { text-align: right; }
-        .text-prime strong { color: var(--text-main); font-weight: 600; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
-        .principles-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--text-body); margin-top: 6px; position: relative; z-index: 2; }
-        .principles-list li span { color: var(--text-muted); font-weight: 700; font-size: 0.68rem; margin-right: 6px; }
-        .promax-wrapper.rtl .principles-list li span { margin-right: 0; margin-left: 6px; }
-        .prayer-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px; text-align: center; position: relative; z-index: 2; }
-        .prayer-box { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--card-border); border-radius: 7px; padding: 5px 2px; transition: border-color 0.3s, background-color 0.3s; }
-        .prayer-box.next-prayer { border-color: var(--accent-line); background: rgba(128, 128, 128, 0.12); }
-        .prayer-name { font-size: 0.55rem; color: var(--text-muted); text-transform: lowercase; }
-        .prayer-box.next-prayer .prayer-name { color: var(--text-main); font-weight: 600; }
-        .prayer-time { font-size: 0.7rem; font-weight: 600; color: var(--text-main); margin-top: 1px; }
-        .prayer-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; font-size: 0.56rem; color: var(--text-muted); letter-spacing: 0.4px; position: relative; z-index: 2; }
-        .faith-card { border-left: 2px solid var(--accent-line); background: linear-gradient(90deg, rgba(128, 128, 128, 0.04), transparent); }
-        .promax-wrapper.rtl .faith-card { border-left: none; border-right: 2px solid var(--accent-line); background: linear-gradient(-90deg, rgba(128, 128, 128, 0.04), transparent); }
-        .system-footer { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 2px; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); text-align: center; opacity: 0; transition: opacity 0.6s ease; }
-        .system-footer.visible { opacity: 1; }
-        body.focus-mode .fadeable-card { opacity: 0.12 !important; filter: blur(1px); }
-        body.focus-mode .fadeable-card:hover { opacity: 0.95 !important; filter: none; }
-        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>personal space — mirzakarimova.</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='18' fill='%23888'/></svg>">
+  <style>
+    :root {
+      --bg: #050505;
+      --grid: rgba(255, 255, 255, 0.03);
+      --card-bg: rgba(15, 15, 15, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover: rgba(255, 255, 255, 0.22);
+      --text: #f0f0f0;
+      --text-soft: #a3a3a3;
+      --muted: #5a5a5a;
+      --accent: #ffffff;
+      --divider: rgba(255, 255, 255, 0.06);
+      --glow: rgba(255, 255, 255, 0.055);
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
+    }
+
+    body.light {
+      --bg: #f4f3ef;
+      --grid: rgba(0, 0, 0, 0.035);
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --card-border: rgba(0, 0, 0, 0.08);
+      --card-hover: rgba(0, 0, 0, 0.2);
+      --text: #141414;
+      --text-soft: #4a4a4a;
+      --muted: #8a8780;
+      --accent: #000000;
+      --divider: rgba(0, 0, 0, 0.06);
+      --glow: rgba(0, 0, 0, 0.035);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      line-height: 1.65;
+      padding: 36px 16px 60px;
+      max-width: 420px;
+      margin: 0 auto;
+      min-height: 100vh;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease, background-color 0.4s ease;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: reveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card:hover {
+      border-color: var(--card-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light .card:hover {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    @keyframes reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-card {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dot-live {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      animation: pulse 2s infinite;
+    }
+
+    body.light .dot-live {
+      background-color: #141414;
+      box-shadow: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .lang-btn:hover, .lang-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .theme-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      transition: color 0.2s ease, transform 0.35s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--accent);
+      transform: rotate(35deg);
+    }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .bio {
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .bio strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .principles {
+      list-style: none;
+    }
+
+    .principles li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-soft);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .principles li:hover {
+      transform: translateX(4px);
+      color: var(--accent);
+    }
+
+    .principles li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .principles span.num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .ayah-card {
+      cursor: pointer;
+    }
+
+    .ayah-inner {
+      transition: opacity 0.25s ease;
+    }
+
+    .ayah-inner.fading {
+      opacity: 0;
+    }
+
+    .ayah-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .refresh-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--muted);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .ayah-card:hover .refresh-dot {
+      background-color: var(--accent);
+      transform: scale(1.4);
+    }
+
+    .ayah-text {
+      font-size: 13px;
+      color: var(--text-soft);
+      font-style: italic;
+      line-height: 1.65;
+    }
+
+    .quote-card {
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      padding: 6px 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    body[dir="rtl"] {
+      text-align: right;
+    }
+  </style>
 </head>
 <body>
-    <div id="glow-bg"></div>
-    <canvas id="gridCanvas"></canvas>
+  <div class="cursor-glow" id="cursor-glow"></div>
 
-    <div class="promax-wrapper" id="main-board">
-        <div class="glass-card status-bar">
-            <div class="status-online">
-                <div class="status-dot"></div>
-                <span id="status-text">tizim faol</span>
-                <span style="opacity: 0.4;">•</span>
-                <span id="live-time">00:00</span>
-            </div>
-            <div class="right-controls">
-                <div class="lang-switcher">
-                    <span class="lang-btn active" onclick="switchLang('uz')">uz</span>
-                    <span class="lang-btn" onclick="switchLang('ru')">ru</span>
-                    <span class="lang-btn" onclick="switchLang('en')">en</span>
-                    <span class="lang-btn" onclick="switchLang('ar')">ar</span>
-                    <span class="lang-btn" onclick="switchLang('tr')">tr</span>
-                    <span class="lang-btn" onclick="switchLang('fr')">fr</span>
-                </div>
-                <button class="theme-toggle" onclick="toggleFocus()" aria-label="Focus mode" title="Focus">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"></circle></svg>
-                </button>
-                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Theme">
-                    <svg id="theme-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-                </button>
-            </div>
+  <div class="container">
+    <header class="card top-card" style="animation-delay: 0.05s;">
+      <div class="status">
+        <span class="dot-live"></span>
+        <span id="status-text">tizim faol</span>
+        <span>•</span>
+        <span id="live-clock">--:--</span>
+      </div>
+      <div class="controls">
+        <nav class="lang-switch">
+          <button class="lang-btn active" data-lang="uz">uz</button>
+          <button class="lang-btn" data-lang="ru">ru</button>
+          <button class="lang-btn" data-lang="en">en</button>
+          <button class="lang-btn" data-lang="ar">ar</button>
+          <button class="lang-btn" data-lang="tr">tr</button>
+          <button class="lang-btn" data-lang="fr">fr</button>
+        </nav>
+        <button class="theme-btn" id="theme-toggle" title="Tema">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" style="animation-delay: 0.1s;">
+        <span class="label" id="lbl-interface">interfeys.</span>
+        <h1>mirzakarimova.</h1>
+      </section>
+
+      <section class="card" style="animation-delay: 0.16s;">
+        <p class="bio" id="bio-text"></p>
+      </section>
+
+      <section class="card" style="animation-delay: 0.22s;">
+        <span class="label" id="lbl-principles">tamoyillar.</span>
+        <ul class="principles" id="principles-list"></ul>
+      </section>
+
+      <section class="card ayah-card" id="ayah-card" style="animation-delay: 0.28s;">
+        <div class="ayah-inner" id="ayah-inner">
+          <div class="ayah-meta">
+            <span class="refresh-dot"></span>
+            <span id="ayah-ref">...</span>
+          </div>
+          <div class="ayah-text" id="ayah-text">...</div>
         </div>
+      </section>
+    </main>
 
-        <div class="glass-card">
-            <div class="subtitle" id="subtitle-text" style="margin-bottom: 2px;">interfeys.</div>
-            <h1 class="main-title" id="main-title-text">mirzakarimova.</h1>
-        </div>
+    <footer>
+      <div class="card quote-card" style="animation-delay: 0.34s;" id="static-quote"></div>
+      <div class="footer-meta">
+        <span>2026 • fergana, uz</span>
+        <span id="closed-profile">yopiq profil</span>
+      </div>
+    </footer>
+  </div>
 
-        <div class="glass-card fadeable-card">
-            <p class="text-prime" id="bio-text">
-                men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillar</strong>ni puxta özlaştiş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e’zozlayman va asrayman, ammo yolğizlik men uçun har doim eng afzal holatdir. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.
-            </p>
-        </div>
+  <script>
+    const i18n = {
+      uz: {
+        dir: "ltr",
+        status: "tizim faol",
+        interface: "interfeys.",
+        bio: "men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillarni</strong> puxta özlaştiriş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e'zozlayman va asrayman, şuningdek, fikrlaş va ilm oliş uçun xotirjam xolvatni qadrlayman. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.",
+        principlesLabel: "tamoyillar.",
+        principles: ["intizom va içki tartib", "halollik va kamtarlik", "şaxsiy hayot yopiqligi", "soğlom va minimalistik turmuş tarzi"],
+        staticQuote: "muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman.",
+        closed: "yopiq profil"
+      },
+      ru: {
+        dir: "ltr",
+        status: "система активна",
+        interface: "интерфейс.",
+        bio: "я студентка направления <strong>бизнес-управление</strong>. сейчас сосредоточена на глубоком изучении <strong>иностранных языков</strong> и на пути к статусу <strong>хафиза</strong>. ценить время и избегать пустых дел — моя ежедневная привычка. я дорожу близкими, которые меня поддерживают, и при этом высоко ценю спокойное уединение для размышлений и учёбы. тишина и самостоятельность — мой осознанный выбор.",
+        principlesLabel: "принципы.",
+        principles: ["дисциплина и внутренний порядок", "искренность и скромность", "закрытость личной жизни", "здоровый и минималистичный образ жизни"],
+        staticQuote: "мой успех зависит только от Аллаха. на Него одного я уповаю и к Нему обращаюсь.",
+        closed: "закрытый профиль"
+      },
+      en: {
+        dir: "ltr",
+        status: "system active",
+        interface: "interface.",
+        bio: "i am a <strong>business management</strong> student. currently dedicated to mastering <strong>foreign languages</strong> and striving toward <strong>hifz</strong>. valuing time and abstaining from idle pursuits is my daily habit. i cherish the supportive people around me, while deeply appreciating quiet solitude for reflection and study. silence and independent movement are my conscious choices.",
+        principlesLabel: "principles.",
+        principles: ["discipline and inner order", "honesty and humility", "privacy of personal life", "healthy and minimalist lifestyle"],
+        staticQuote: "my success is only by Allah. upon Him i have relied, and to Him i return.",
+        closed: "private profile"
+      },
+      ar: {
+        dir: "rtl",
+        status: "النظام نشط",
+        interface: "الواجهة.",
+        bio: "أنا طالبة في تخصص <strong>إدارة الأعمال</strong>. أسعى حالياً لإتقان <strong>اللغات الأجنبية</strong> وأسير في طريق <strong>حفظ القرآن الكريم</strong>. تقدير الوقت والابتعاد عن اللغو عادة يومية لي. أُقدّر من حولي ممن يدعمونني، كما أعتز بالخلوة الهادئة للتفكر وطلب العلم. الصمت والاستقلالية هما اختياري الواعي.",
+        principlesLabel: "المبادئ.",
+        principles: ["الانضباط والنظام الداخلي", "الصدق والتواضع", "خصوصية الحياة الشخصية", "نمط حياة صحي وبسيط"],
+        staticQuote: "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ.",
+        closed: "ملف خاص"
+      },
+      tr: {
+        dir: "ltr",
+        status: "sistem aktif",
+        interface: "arayüz.",
+        bio: "<strong>işletme yönetimi</strong> bölümü öğrencisiyim. şu anda <strong>yabancı dilleri</strong> derinlemesine öğrenmeye ve <strong>hafızlık</strong> yolunda ilerlemeye odaklanıyorum. zamanın kıymetini bilmek ve boş işlerden kaçınmak günlük alışkanlığımdır. beni destekleyen yakınlarıma değer veririm; bununla birlikte tefekkür ve ilim için sakin yalnızlığı severim. sessizlik ve bağımsız hareket etmek bilinçli tercihimdir.",
+        principlesLabel: "ilkeler.",
+        principles: ["disiplin ve iç düzen", "dürüstlük ve tevazu", "özel hayatın gizliliği", "sağlıklı ve minimalist yaşam tarzı"],
+        staticQuote: "başarım ancak Allah'ın yardımı iledir. yalnız O'na dayandım ve yalnız O'na döneceğim.",
+        closed: "gizli profil"
+      },
+      fr: {
+        dir: "ltr",
+        status: "système actif",
+        interface: "interface.",
+        bio: "je suis étudiante en <strong>gestion d'entreprise</strong>. je me consacre actuellement à la maîtrise des <strong>langues étrangères</strong> et au cheminement vers le <strong>hifz</strong>. valoriser le temps et éviter les futilités est mon habitude quotidienne. je chéris mes proches qui me soutiennent, tout en appréciant la solitude calme pour la réflexion et l'étude. le silence et l'indépendance sont mes choix conscients.",
+        principlesLabel: "principes.",
+        principles: ["discipline et ordre intérieur", "honnêteté et humilité", "confidentialité de la vie privée", "mode de vie sain et minimaliste"],
+        staticQuote: "ma réussite ne dépend que d'Allah. en Lui je place ma confiance, et c'est vers Lui que je reviens.",
+        closed: "profil privé"
+      }
+    };
 
-        <div class="glass-card fadeable-card">
-            <div class="subtitle" id="principles-title">tamoyillar.</div>
-            <ul class="principles-list" id="principles-list">
-                <li><span>01.</span> intizom va içki tartib</li>
-                <li><span>02.</span> halollik va kamtarlik</li>
-                <li><span>03.</span> şaxsiy hayot yopiqligi</li>
-                <li><span>04.</span> soğlom va minimalistik turmuş tarzi</li>
-            </ul>
-        </div>
-
-        <div class="glass-card fadeable-card">
-            <div class="subtitle-row">
-                <div class="subtitle" id="prayer-city">farğona • namoz vaqtlari</div>
-                <div class="subtitle" id="prayer-date">--.--.----</div>
-            </div>
-            <div class="prayer-grid">
-                <div class="prayer-box" id="box-fajr"><div class="prayer-name" id="p-fajr">bomdod</div><div class="prayer-time" id="t-fajr">--:--</div></div>
-                <div class="prayer-box" id="box-dhuhr"><div class="prayer-name" id="p-dhuhr">peşin</div><div class="prayer-time" id="t-dhuhr">--:--</div></div>
-                <div class="prayer-box" id="box-asr"><div class="prayer-name" id="p-asr">asr</div><div class="prayer-time" id="t-asr">--:--</div></div>
-                <div class="prayer-box" id="box-maghrib"><div class="prayer-name" id="p-maghrib">şom</div><div class="prayer-time" id="t-maghrib">--:--</div></div>
-                <div class="prayer-box" id="box-isha"><div class="prayer-name" id="p-isha">xufton</div><div class="prayer-time" id="t-isha">--:--</div></div>
-            </div>
-            <div class="prayer-meta">
-                <span id="hijri-date">...</span>
-                <span id="next-prayer-countdown">...</span>
-            </div>
-        </div>
-
-        <div class="glass-card faith-card">
-            <p class="text-prime" id="faith-text">muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman.</p>
-        </div>
-
-        <div class="system-footer" id="footer-box">
-            <div id="footer-copy">© 2026 BARÇA HUQUQLAR HIMOYALANGAN</div>
-            <div id="footer-status">YOPIQ PROFIL</div>
-        </div>
-    </div>
-
-    <script>
-        let currentLang = 'uz';
-        let currentTimings = null;
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const cards = document.querySelectorAll('.glass-card');
-            cards.forEach((c, i) => setTimeout(() => c.classList.add('visible'), i * 80));
-            setTimeout(() => document.getElementById('footer-box').classList.add('visible'), cards.length * 80);
-        });
-
-        const sunSvg = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
-        const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
-        function toggleTheme() {
-            document.documentElement.classList.toggle('light');
-            document.getElementById('theme-icon').innerHTML = document.documentElement.classList.contains('light') ? moonSvg : sunSvg;
+    const ayahs = [
+      {
+        ref: { uz: "asr surasi, 1–3-oyatlar", ru: "сура аль-аср, 1–3", en: "surah al-asr, 1–3", ar: "سورة العصر، ١-٣", tr: "asr suresi, 1–3", fr: "sourate al-asr, 1–3" },
+        text: {
+          uz: "«asr (vaqt) bilan qasamki, albatta, inson ziyon-baxtsizlikdadir. magar iymon keltirganlar va solih amallar qilganlar, bir-birlarini haq yölga tavsiya etganlar va bir-birlarini sabrga tavsiya etganlar bundan mustasnodir».",
+          ru: "«клянусь временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение».",
+          en: "«by time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience».",
+          ar: "«وَالْعَصْرِ * إِنَّ الْإِنسَانَ لَفِي خُسْرٍ * إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ».",
+          tr: "«asra yemin olsun ki, insan gerçekten ziyandadır. ancak iman edip salih ameller işleyenler, birbirlerine hakkı ve sabrı tavsiye edenler başka».",
+          fr: "«par le temps ! l'homme est certes en perdition, sauf ceux qui croient, accomplissent les bonnes œuvres et s'enjoignent mutuellement la vérité et s'enjoignent mutuellement l'endurance»."
         }
-        function toggleFocus() {
-            document.body.classList.toggle('focus-mode');
+      },
+      {
+        ref: { uz: "şarh surasi, 5–8-oyatlar", ru: "сура аш-шарх, 5–8", en: "surah ash-sharh, 5–8", ar: "سورة الشرح، ٥-٨", tr: "inşirah suresi, 5–8", fr: "sourate ach-charh, 5–8" },
+        text: {
+          uz: "«bas, albatta, qiyinçilik bilan birga yengillik bordir. albatta, qiyinçilik bilan birga yengillik bordir. bas, (ibodatdan) foriğ bölsang, (duoga) urin! va robbinggagina rağbat qil!»",
+          ru: "«поистине, за каждой тягостью наступает облегчение. поистине, за каждой тягостью наступает облегчение. поэтому, как только освободишься, будь деятелен и устремись к своему Господу».",
+          en: "«for indeed, with hardship will be ease. indeed, with hardship will be ease. so when you have finished your duties, then stand up for worship, and to your Lord direct your longing».",
+          ar: "«فَإِنَّ مَعَ الْعُسْرِ يُسْرًا * إِنَّ مَعَ الْعُسْرِ يُسْرًا * فَإِذَا فَرَغْتَ فَانصَبْ * وَإِلَىٰ رَبِّكَ فَارْغَب».",
+          tr: "«şüphesiz güçlükle beraber bir kolaylık vardır. gerçekten, güçlükle beraber bir kolaylık vardır. öyleyse, bir işi bitirince diğerine koyul ve yalnız Rabbine yönel».",
+          fr: "«à côté de la difficulté est, certes, une facilité ! à côté de la difficulté est, certes, une facilité ! quand tu te libères, donc, lève-toi, et à ton Seigneur aspire»."
         }
-
-        const glow = document.getElementById('glow-bg'), board = document.getElementById('main-board');
-        document.addEventListener('mousemove', e => {
-            glow.style.setProperty('--mouse-x', e.clientX + 'px');
-            glow.style.setProperty('--mouse-y', e.clientY + 'px');
-            document.querySelectorAll('.glass-card').forEach(c => {
-                const r = c.getBoundingClientRect();
-                c.style.setProperty('--card-mouse-x', (e.clientX - r.left) + 'px');
-                c.style.setProperty('--card-mouse-y', (e.clientY - r.top) + 'px');
-            });
-            board.style.transform = `perspective(1500px) rotateY(${-(window.innerWidth/2 - e.pageX)/45}deg) rotateX(${(window.innerHeight/2 - e.pageY)/45}deg)`;
-        });
-        document.addEventListener('mouseleave', () => { board.style.transform = `perspective(1500px) rotateY(0deg) rotateX(0deg)`; });
-
-        const cvs = document.getElementById('gridCanvas'), ctx = cvs.getContext('2d');
-        let w, h, pts = [];
-        function init() {
-            w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight;
-            pts = Array.from({length: Math.floor((w*h)/22000)}, () => ({x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-.5)*.25, vy: (Math.random()-.5)*.25}));
+      },
+      {
+        ref: { uz: "ra'd surasi, 28-oyat", ru: "сура ар-ра'д, 28", en: "surah ar-ra'd, 28", ar: "سورة الرعد، ٢٨", tr: "ra'd suresi, 28", fr: "sourate ar-ra'd, 28" },
+        text: {
+          uz: "«ogoh bölingizkim, allohni zikr qiliş bilan qalblar orom olur».",
+          ru: "«разве не поминанием Аллаха утешаются сердца?»",
+          en: "«unquestionably, by the remembrance of Allah hearts are assured».",
+          ar: "«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ».",
+          tr: "«bilesiniz ki, kalpler ancak Allah'ı anmakla huzur bulur».",
+          fr: "«n'est-ce point par l'évocation d'Allah que se tranquillisent les cœurs ?»"
         }
-        function draw() {
-            ctx.clearRect(0,0,w,h);
-            const l = document.documentElement.classList.contains('light');
-            ctx.fillStyle = l ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.2)';
-            ctx.strokeStyle = l ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.04)';
-            pts.forEach((p, i) => {
-                p.x += p.vx; p.y += p.vy;
-                if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>h) p.vy*=-1;
-                ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, 7); ctx.fill();
-                for(let j=i+1; j<pts.length; j++) if(Math.hypot(p.x-pts[j].x, p.y-pts[j].y)<100) { ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); }
-            });
-            requestAnimationFrame(draw);
+      },
+      {
+        ref: { uz: "taloq surasi, 3-oyat", ru: "сура ат-талак, 3", en: "surah at-talaq, 3", ar: "سورة الطلاق، ٣", tr: "talak suresi, 3", fr: "sourate at-talaq, 3" },
+        text: {
+          uz: "«kim allohga tavakkul qilsa, bas, (allohning) özi unga yetarlidir».",
+          ru: "«тому, кто уповает на Аллаха, достаточно Его».",
+          en: "«and whoever relies upon Allah – then He is sufficient for him».",
+          ar: "«وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ».",
+          tr: "«kim Allah'a tevekkül ederse, O kendisine yeter».",
+          fr: "«et quiconque place sa confiance en Allah, Il lui suffit»."
         }
-        window.addEventListener('resize', init); init(); draw();
-
-        function getTashkentDate() {
-            const str = new Date().toLocaleString('en-US', { timeZone: 'Asia/Tashkent' });
-            return new Date(str);
+      },
+      {
+        ref: { uz: "baqara surasi, 286-oyat", ru: "сура аль-бакара, 286", en: "surah al-baqarah, 286", ar: "سورة البقرة، ٢٨٦", tr: "bakara suresi, 286", fr: "sourate al-baqarah, 286" },
+        text: {
+          uz: "«alloh heç bir jonga toqatidan taşqari narsani yuklamas».",
+          ru: "«Аллах не возлагает на человека сверх его возможностей».",
+          en: "«Allah does not charge a soul except with that within its capacity».",
+          ar: "«لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا».",
+          tr: "«Allah bir kimseyi ancak gücünün yettiği şeyle yükümlü kılar».",
+          fr: "«Allah n'impose à aucune âme une charge supérieure à sa capacité»."
         }
-
-        function updateClockAndCountdown() {
-            const now = getTashkentDate();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('live-time').innerText = `${hh}:${mm}`;
-
-            if (!currentTimings) return;
-            const d = T[currentLang] || T.uz;
-            const keys = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-            const boxIds = ['box-fajr', 'box-dhuhr', 'box-asr', 'box-maghrib', 'box-isha'];
-            boxIds.forEach(id => document.getElementById(id).classList.remove('next-prayer'));
-
-            const nowMins = now.getHours() * 60 + now.getMinutes();
-            let nextIdx = -1;
-            let diffMins = 0;
-
-            for (let i = 0; i < keys.length; i++) {
-                const [ph, pm] = currentTimings[keys[i]].split(':').map(Number);
-                const pMins = ph * 60 + pm;
-                if (pMins > nowMins) {
-                    nextIdx = i;
-                    diffMins = pMins - nowMins;
-                    break;
-                }
-            }
-            if (nextIdx === -1) {
-                nextIdx = 0;
-                const [fh, fm] = currentTimings.Fajr.split(':').map(Number);
-                diffMins = (24 * 60 - nowMins) + (fh * 60 + fm);
-            }
-
-            document.getElementById(boxIds[nextIdx]).classList.add('next-prayer');
-            const remH = Math.floor(diffMins / 60);
-            const remM = diffMins % 60;
-            const pName = d.pr[nextIdx];
-            document.getElementById('next-prayer-countdown').innerText = `${pName}: -${remH}h ${String(remM).padStart(2, '0')}m`;
+      },
+      {
+        ref: { uz: "toha surasi, 114-oyat", ru: "сура та ха, 114", en: "surah taha, 114", ar: "سورة طه، ١١٤", tr: "taha suresi, 114", fr: "sourate ta-ha, 114" },
+        text: {
+          uz: "«robbim, ilmimni ziyoda qilgin, degin».",
+          ru: "«и говори: „Господи! Приумножь мои знания“».",
+          en: "«and say, „My Lord, increase me in knowledge“».",
+          ar: "«وَقُل رَّبِّ زِدْنِي عِلْمًا».",
+          tr: "«ve „Rabbim! İlmimi artır“ de».",
+          fr: "«et dis : „Ô mon Seigneur, accroît mes connaissances !“»"
         }
-        setInterval(updateClockAndCountdown, 1000);
-
-        function applyTimings(t, gregDate, hijriText) {
-            currentTimings = t;
-            document.getElementById('t-fajr').innerText = t.Fajr;
-            document.getElementById('t-dhuhr').innerText = t.Dhuhr;
-            document.getElementById('t-asr').innerText = t.Asr;
-            document.getElementById('t-maghrib').innerText = t.Maghrib;
-            document.getElementById('t-isha').innerText = t.Isha;
-            document.getElementById('prayer-date').innerText = gregDate;
-            document.getElementById('hijri-date').innerText = hijriText;
-            updateClockAndCountdown();
+      },
+      {
+        ref: { uz: "muzzammil surasi, 8-oyat", ru: "сура аль-муззаммиль, 8", en: "surah al-muzzammil, 8", ar: "سورة المزمل، ٨", tr: "müzzemmil suresi, 8", fr: "sourate al-mouzzammil, 8" },
+        text: {
+          uz: "«va robbingning ismini zikr et va unga butunlay ajralib çiq».",
+          ru: "«поминай имя Господа твоего и посвяти себя Ему полностью».",
+          en: "«and remember the name of your Lord and devote yourself to Him with complete devotion».",
+          ar: "«وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا».",
+          tr: "«Rabbinin adını an ve bütün benliğinle O'na yönel».",
+          fr: "«et rappelle-toi le nom de ton Seigneur et consacre-toi totalement à Lui»."
         }
-
-        const tNow = getTashkentDate();
-        const dd = String(tNow.getDate()).padStart(2, '0');
-        const mo = String(tNow.getMonth() + 1).padStart(2, '0');
-        const yy = tNow.getFullYear();
-        const dateParam = `${dd}-${mo}-${yy}`;
-
-        fetch(`https://api.aladhan.com/v1/timings/${dateParam}?latitude=40.3842&longitude=71.7843&method=99&methodSettings=15.5,null,15&school=1&tune=0,2,0,6,0,-1,1,0,0`)
-            .then(r => r.json())
-            .then(res => {
-                if (res && res.code === 200) {
-                    const raw = res.data.timings;
-                    const clean = {
-                        Fajr: raw.Fajr.slice(0, 5),
-                        Dhuhr: raw.Dhuhr.slice(0, 5),
-                        Asr: raw.Asr.slice(0, 5),
-                        Maghrib: raw.Maghrib.slice(0, 5),
-                        Isha: raw.Isha.slice(0, 5)
-                    };
-                    const h = res.data.date.hijri;
-                    const hijriStr = `${h.day} ${h.month.en} ${h.year}`;
-                    applyTimings(clean, `${dd}.${mo}.${yy}`, hijriStr);
-                } else {
-                    applyTimings({ Fajr: '05:54', Dhuhr: '12:07', Asr: '15:06', Maghrib: '16:48', Isha: '18:08' }, `${dd}.${mo}.${yy}`, '1448 AH');
-                }
-            })
-            .catch(() => {
-                applyTimings({ Fajr: '05:54', Dhuhr: '12:07', Asr: '15:06', Maghrib: '16:48', Isha: '18:08' }, `${dd}.${mo}.${yy}`, '1448 AH');
-            });
-
-        const T = {
-            uz: {
-                s: "tizim faol", sub: "interfeys.", t: "mirzakarimova.",
-                b: "men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillar</strong>ni puxta özlaştiş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e’zozlayman va asrayman, ammo yolğizlik men uçun har doim eng afzal holatdir. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.",
-                pt: "tamoyillar.",
-                pl: ["<span>01.</span> intizom va içki tartib", "<span>02.</span> halollik va kamtarlik", "<span>03.</span> şaxsiy hayot yopiqligi", "<span>04.</span> soğlom va minimalistik turmuş tarzi"],
-                c: "farğona • namoz vaqtlari", pr: ["bomdod", "peşin", "asr", "şom", "xufton"],
-                fa: "muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman.",
-                cp: "© 2026 BARÇA HUQUQLAR HIMOYALANGAN", fs: "YOPIQ PROFIL"
-            },
-            ru: {
-                s: "система активна", sub: "интерфейс.", t: "мирзакаримова.",
-                b: "я студентка направления <strong>бизнес-управление</strong>. сейчас я усердно изучаю <strong>иностранные языки</strong> и иду по пути к статусу <strong>хафизы</strong>. ценить время и сторониться пустых дел — моя ежедневная привычка. я дорожу теми, кто рядом и поддерживает меня, и оберегаю их, но одиночество для меня всегда остаётся лучшим состоянием. тишина и автономное движение — мой осознанный выбор.",
-                pt: "принципы.",
-                pl: ["<span>01.</span> дисциплина и внутренний порядок", "<span>02.</span> честность и скромность", "<span>03.</span> закрытость личной жизни", "<span>04.</span> здоровый и минималистичный образ жизни"],
-                c: "фергана • время намаза", pr: ["фаджр", "зухр", "аср", "магриб", "иша"],
-                fa: "мой успех зависит только от Аллаха. на него одного я уповаю и к нему одному возвращаюсь.",
-                cp: "© 2026 ВСЕ ПРАВА ЗАЩИЩЕНЫ", fs: "ЗАКРЫТЫЙ ПРОФИЛЬ"
-            },
-            en: {
-                s: "system active", sub: "interface.", t: "mirzakarimova.",
-                b: "i am a <strong>business management</strong> student. currently, i am striving to master <strong>foreign languages</strong> and reach the status of <strong>hafiza</strong>. valuing time and avoiding idle pursuits is my daily habit. i cherish and protect those close to me who support me, yet solitude always remains my preferred state. silence and independent movement are my conscious choice.",
-                pt: "principles.",
-                pl: ["<span>01.</span> discipline and inner order", "<span>02.</span> honesty and humility", "<span>03.</span> privacy of personal life", "<span>04.</span> healthy and minimalist lifestyle"],
-                c: "fergana • prayer times", pr: ["fajr", "dhuhr", "asr", "maghrib", "isha"],
-                fa: "my success depends only on Allah. in him alone i trust, and to him alone i return.",
-                cp: "© 2026 ALL RIGHTS RESERVED", fs: "PRIVATE PROFILE"
-            },
-            ar: {
-                s: "النظام نشط", sub: "واجهة.", t: "ميرزاكاريوفا.",
-                b: "أنا طالبة في تخصص <strong>إدارة الأعمال</strong>. أسعى حالياً لإتقان <strong>اللغات الأجنبية</strong> والوصول إلى مرتبة <strong>حافظة للقرآن</strong>. تقدير الوقت والابتعاد عن اللهو عادتي اليومية. أعتز بمن حولي ممن يدعمونني وأحفظهم، لكن العزلة تبقى دائماً حالتي المفضلة. الصمت والسعي المستقل هما اختياري الواعي.",
-                pt: "المبادئ.",
-                pl: ["<span>01.</span> الانضباط والنظام الداخلي", "<span>02.</span> الصدق والتواضع", "<span>03.</span> خصوصية الحياة الشخصية", "<span>04.</span> نمط حياة صحي وبسيط"],
-                c: "فرغانة • أوقات الصلاة", pr: ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"],
-                fa: "توفيقي يعتمد على الله وحده. عليه توكلت وإليه أنيب.",
-                cp: "© 2026 جميع الحقوق محفوظة", fs: "ملف شخصي مغلق"
-            },
-            tr: {
-                s: "sistem aktif", sub: "arayüz.", t: "mirzakarimova.",
-                b: "<strong>işletme yönetimi</strong> bölümü öğrencisiyim. şu anda <strong>yabancı dilleri</strong> en iyi şekilde öğrenmek ve <strong>hafızlık</strong> makamına ulaşmak yolunda ilerliyorum. zamanın kıymetini bilmek ve boş işlerden uzak durmak günlük alışkanlığımdır. yanımda olan ve beni destekleyen insanlara değer verir ve onları korurum, ancak yalnızlık benim için her zaman en güzel haldir. sessizlik ve bağımsız ilerleyiş bilinçli seçimimdir.",
-                pt: "ilkeler.",
-                pl: ["<span>01.</span> disiplin ve iç düzen", "<span>02.</span> dürüstlük ve tevazu", "<span>03.</span> özel hayatın gizliliği", "<span>04.</span> sağlıklı ve minimalist yaşam tarzı"],
-                c: "fergana • namaz vakitleri", pr: ["imsak", "öğle", "ikindi", "akşam", "yatsı"],
-                fa: "başarım yalnızca Allah'a bağlıdır. yalnız ona tevekkül ettim ve yalnız ona dönerim.",
-                cp: "© 2026 TÜM HAKLARI SAKLIDIR", fs: "GİZLİ PROFİL"
-            },
-            fr: {
-                s: "système actif", sub: "interface.", t: "mirzakarimova.",
-                b: "je suis étudiante en <strong>gestion d'entreprise</strong>. actuellement, je m'efforce de maîtriser les <strong>langues étrangères</strong> et d'atteindre le statut de <strong>hafiza</strong>. valoriser le temps et éviter les occupations vaines est mon habitude quotidienne. je chéris et protège ceux qui me soutiennent, mais la solitude reste toujours mon état préféré. le silence et l'avancement autonome sont mon choix conscient.",
-                pt: "principes.",
-                pl: ["<span>01.</span> discipline et ordre intérieur", "<span>02.</span> honnêteté et humilité", "<span>03.</span> confidentialité de la vie privée", "<span>04.</span> mode de vie sain et minimaliste"],
-                c: "fergana • heures de prière", pr: ["fajr", "dhuhr", "asr", "maghrib", "isha"],
-                fa: "ma réussite ne dépend que d'Allah. en lui seul je place ma confiance et vers lui seul je retourne.",
-                cp: "© 2026 TOUS DROITS RÉSERVÉS", fs: "PROFIL PRIVÉ"
-            }
-        };
-
-        function switchLang(l) {
-            currentLang = l;
-            const d = T[l] || T.uz;
-            document.getElementById('main-board').classList.toggle('rtl', l === 'ar');
-            document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase() === l));
-            document.querySelectorAll('.glass-card').forEach(c => {
-                c.classList.remove('flash-active');
-                void c.offsetWidth;
-                c.classList.add('flash-active');
-            });
-            document.getElementById('status-text').innerText = d.s;
-            document.getElementById('subtitle-text').innerText = d.sub;
-            document.getElementById('main-title-text').innerText = d.t;
-            document.getElementById('bio-text').innerHTML = d.b;
-            document.getElementById('principles-title').innerText = d.pt;
-            document.getElementById('principles-list').innerHTML = d.pl.map(i => `<li>${i}</li>`).join('');
-            document.getElementById('prayer-city').innerText = d.c;
-            ['p-fajr', 'p-dhuhr', 'p-asr', 'p-maghrib', 'p-isha'].forEach((id, i) => document.getElementById(id).innerText = d.pr[i]);
-            document.getElementById('faith-text').innerText = d.fa;
-            document.getElementById('footer-copy').innerText = d.cp;
-            document.getElementById('footer-status').innerText = d.fs;
-            updateClockAndCountdown();
+      },
+      {
+        ref: { uz: "anbiyo surasi, 87-oyat", ru: "сура аль-анбийа, 87", en: "surah al-anbiya, 87", ar: "سورة الأنبياء، ٨٧", tr: "enbiya suresi, 87", fr: "sourate al-anbiya, 87" },
+        text: {
+          uz: "«sendan özga iloh yöq, sen barcha nuqsonlardan poksan. albatta, men zolimlardan böldim».",
+          ru: "«нет божества, кроме Тебя! Пречист Ты! Воистину, я был одним из беззаконников».",
+          en: "«there is no deity except You; exalted are You. indeed, i have been of the wrongdoers».",
+          ar: "«لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ».",
+          tr: "«Senden başka hiçbir ilah yoktur. Seni eksikliklerden uzak tutarım. Ben gerçekten nefsine zulmedenlerden oldum».",
+          fr: "«pas de divinité à part Toi ! Pureté à Toi ! J'ai été vraiment du nombre des injustes»."
         }
-        updateClockAndCountdown();
-    </script>
+      },
+      {
+        ref: { uz: "yusuf surasi, 86-oyat", ru: "сура йусуф, 86", en: "surah yusuf, 86", ar: "سورة يوسف، ٨٦", tr: "yusuf suresi, 86", fr: "sourate youssouf, 86" },
+        text: {
+          uz: "«men ğam-tashvishim va hasratimdan faqat allohgagina şikoyat qilaman».",
+          ru: "«я жалуюсь на свою печаль и горе только Аллаху».",
+          en: "«i only complain of my suffering and my grief to Allah».",
+          ar: "«إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ».",
+          tr: "«ben kederimi ve hüznümü sadece Allah'a arz ederim».",
+          fr: "«je ne me plains qu'à Allah de mon déchirement et de mon chagrin»."
+        }
+      }
+    ];
+
+    let currentLang = "uz";
+    let ayahIdx = Math.floor(Math.random() * ayahs.length);
+
+    function renderAyah() {
+      const item = ayahs[ayahIdx];
+      document.getElementById("ayah-ref").textContent = item.ref[currentLang];
+      document.getElementById("ayah-text").textContent = item.text[currentLang];
+    }
+
+    function nextAyah() {
+      const inner = document.getElementById("ayah-inner");
+      inner.classList.add("fading");
+      setTimeout(() => {
+        ayahIdx = (ayahIdx + 1) % ayahs.length;
+        renderAyah();
+        inner.classList.remove("fading");
+      }, 220);
+    }
+
+    document.getElementById("ayah-card").addEventListener("click", nextAyah);
+    setInterval(nextAyah, 12000);
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.body.setAttribute("dir", t.dir);
+      document.documentElement.setAttribute("lang", lang);
+
+      document.getElementById("status-text").textContent = t.status;
+      document.getElementById("lbl-interface").textContent = t.interface;
+      document.getElementById("bio-text").innerHTML = t.bio;
+      document.getElementById("lbl-principles").textContent = t.principlesLabel;
+      document.getElementById("principles-list").innerHTML = t.principles.map((p, i) =>
+        `<li><span class="num">0${i + 1}.</span><span>${p}</span></li>`
+      ).join("");
+      document.getElementById("static-quote").textContent = t.staticQuote;
+      document.getElementById("closed-profile").textContent = t.closed;
+
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      renderAyah();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+
+    const glow = document.getElementById("cursor-glow");
+    window.addEventListener("mousemove", (e) => {
+      glow.style.left = e.clientX + "px";
+      glow.style.top = e.clientY + "px";
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("live-clock").textContent = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(now);
+    }
+
+    updateClock();
+    setInterval(updateClock, 10000);
+    setLanguage("uz");
+  </script>
 </body>
 </html>
