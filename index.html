@@ -8,6 +8,23 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='18' fill='%23888'/></svg>">
   <style>
     :root {
+      --bg: #f6f5f1;
+      --grid: rgba(0, 0, 0, 0.035);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(0, 0, 0, 0.08);
+      --card-hover: rgba(0, 0, 0, 0.22);
+      --text: #141414;
+      --text-soft: #484848;
+      --muted: #8a8780;
+      --accent: #000000;
+      --divider: rgba(0, 0, 0, 0.06);
+      --glow: rgba(0, 0, 0, 0.035);
+      --shadow: rgba(0, 0, 0, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
+    }
+
+    body.dark {
       --bg: #050505;
       --grid: rgba(255, 255, 255, 0.03);
       --card-bg: rgba(15, 15, 15, 0.72);
@@ -19,22 +36,7 @@
       --accent: #ffffff;
       --divider: rgba(255, 255, 255, 0.06);
       --glow: rgba(255, 255, 255, 0.055);
-      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      --mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
-    }
-
-    body.light {
-      --bg: #f4f3ef;
-      --grid: rgba(0, 0, 0, 0.035);
-      --card-bg: rgba(255, 255, 255, 0.8);
-      --card-border: rgba(0, 0, 0, 0.08);
-      --card-hover: rgba(0, 0, 0, 0.2);
-      --text: #141414;
-      --text-soft: #4a4a4a;
-      --muted: #8a8780;
-      --accent: #000000;
-      --divider: rgba(0, 0, 0, 0.06);
-      --glow: rgba(0, 0, 0, 0.035);
+      --shadow: rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -89,7 +91,7 @@
       border-radius: 14px;
       padding: 18px 20px;
       margin-bottom: 12px;
-      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease, background-color 0.4s ease;
+      transition: border-color 0.3s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background-color 0.4s ease;
       opacity: 0;
       transform: translateY(12px);
       animation: reveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -98,11 +100,14 @@
     .card:hover {
       border-color: var(--card-hover);
       transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 28px var(--shadow);
     }
 
-    body.light .card:hover {
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+    /* Эффект лёгкого сжатия/наклона при нажатии на карточки */
+    .card:active,
+    .interactive-card:active {
+      transform: scale(0.975) translateY(1px);
+      transition: transform 0.12s ease;
     }
 
     @keyframes reveal {
@@ -131,14 +136,13 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background-color: #ffffff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      background-color: #141414;
       animation: pulse 2s infinite;
     }
 
-    body.light .dot-live {
-      background-color: #141414;
-      box-shadow: none;
+    body.dark .dot-live {
+      background-color: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
     }
 
     @keyframes pulse {
@@ -165,12 +169,16 @@
       font-size: 10.5px;
       text-transform: uppercase;
       cursor: pointer;
-      transition: color 0.2s ease;
+      transition: color 0.2s ease, transform 0.15s ease;
     }
 
     .lang-btn:hover, .lang-btn.active {
       color: var(--accent);
       font-weight: 600;
+    }
+
+    .lang-btn:active {
+      transform: scale(0.9);
     }
 
     .theme-btn {
@@ -186,7 +194,7 @@
 
     .theme-btn:hover {
       color: var(--accent);
-      transform: rotate(35deg);
+      transform: rotate(25deg);
     }
 
     .label {
@@ -202,6 +210,7 @@
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--accent);
+      transition: opacity 0.2s ease;
     }
 
     .bio {
@@ -219,18 +228,23 @@
     }
 
     .principles li {
-      padding: 8px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--divider);
       display: flex;
       gap: 12px;
       font-size: 13px;
       color: var(--text-soft);
       transition: transform 0.2s ease, color 0.2s ease;
+      cursor: default;
     }
 
     .principles li:hover {
       transform: translateX(4px);
       color: var(--accent);
+    }
+
+    .principles li:active {
+      transform: scale(0.985) translateX(2px);
     }
 
     .principles li:last-child {
@@ -247,6 +261,7 @@
 
     .ayah-card {
       cursor: pointer;
+      user-select: none;
     }
 
     .ayah-inner {
@@ -329,31 +344,30 @@
           <button class="lang-btn" data-lang="tr">tr</button>
           <button class="lang-btn" data-lang="fr">fr</button>
         </nav>
-        <button class="theme-btn" id="theme-toggle" title="Tema">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        <button class="theme-btn" id="theme-toggle" title="Mavzuni o'zgartirish" aria-label="Toggle theme">
+          <svg id="theme-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
       </div>
     </header>
 
     <main>
-      <section class="card" style="animation-delay: 0.1s;">
+      <section class="card interactive-card" style="animation-delay: 0.1s;">
         <span class="label" id="lbl-interface">interfeys.</span>
-        <h1>mirzakarimova.</h1>
+        <h1 id="profile-name">mirzakarimova.</h1>
       </section>
 
-      <section class="card" style="animation-delay: 0.16s;">
+      <section class="card interactive-card" style="animation-delay: 0.16s;">
         <p class="bio" id="bio-text"></p>
       </section>
 
-      <section class="card" style="animation-delay: 0.22s;">
+      <section class="card interactive-card" style="animation-delay: 0.22s;">
         <span class="label" id="lbl-principles">tamoyillar.</span>
         <ul class="principles" id="principles-list"></ul>
       </section>
 
-      <section class="card ayah-card" id="ayah-card" style="animation-delay: 0.28s;">
+      <section class="card interactive-card ayah-card" id="ayah-card" style="animation-delay: 0.28s;">
         <div class="ayah-inner" id="ayah-inner">
           <div class="ayah-meta">
             <span class="refresh-dot"></span>
@@ -365,7 +379,7 @@
     </main>
 
     <footer>
-      <div class="card quote-card" style="animation-delay: 0.34s;" id="static-quote"></div>
+      <div class="card interactive-card quote-card" style="animation-delay: 0.34s;" id="static-quote"></div>
       <div class="footer-meta">
         <span>2026 • fergana, uz</span>
         <span id="closed-profile">yopiq profil</span>
@@ -379,9 +393,14 @@
         dir: "ltr",
         status: "tizim faol",
         interface: "interfeys.",
+        name: "mirzakarimova.",
         bio: "men <strong>biznes boşqaruvi</strong> yönalişi talabasiman. hozirda <strong>xorijiy tillarni</strong> puxta özlaştiriş va <strong>hofizlik</strong> maqomiga yetişiş yölida izlanayapman. vaqtni qadrlaş va behuda işlardan tiyiliş — kundalik odatim. yonimdagi, meni qöllab-quvvatlaydigan insonlarni e'zozlayman va asrayman, şuningdek, fikrlaş va ilm oliş uçun xotirjam xolvatni qadrlayman. sukunat va mustaqil harakatlaniş — mening ongli tanlovimdir.",
         principlesLabel: "tamoyillar.",
-        principles: ["intizom va içki tartib", "halollik va kamtarlik", "şaxsiy hayot yopiqligi", "soğlom va minimalistik turmuş tarzi"],
+        principles: [
+          "intizom va sog‘lom tartib",
+          "halollik va kamtarlik",
+          "şaxsiy hayot yopiqligi"
+        ],
         staticQuote: "muvaffaqiyatim faqat Allohga boğliq. ungagina tavakkul qildim, ungagina qaytaman.",
         closed: "yopiq profil"
       },
@@ -389,9 +408,14 @@
         dir: "ltr",
         status: "система активна",
         interface: "интерфейс.",
+        name: "мирзакаримова.",
         bio: "я студентка направления <strong>бизнес-управление</strong>. сейчас сосредоточена на глубоком изучении <strong>иностранных языков</strong> и на пути к статусу <strong>хафиза</strong>. ценить время и избегать пустых дел — моя ежедневная привычка. я дорожу близкими, которые меня поддерживают, и при этом высоко ценю спокойное уединение для размышлений и учёбы. тишина и самостоятельность — мой осознанный выбор.",
         principlesLabel: "принципы.",
-        principles: ["дисциплина и внутренний порядок", "искренность и скромность", "закрытость личной жизни", "здоровый и минималистичный образ жизни"],
+        principles: [
+          "дисциплина и здоровый порядок",
+          "искренность и скромность",
+          "закрытость личной жизни"
+        ],
         staticQuote: "мой успех зависит только от Аллаха. на Него одного я уповаю и к Нему обращаюсь.",
         closed: "закрытый профиль"
       },
@@ -399,9 +423,14 @@
         dir: "ltr",
         status: "system active",
         interface: "interface.",
+        name: "mirzakarimova.",
         bio: "i am a <strong>business management</strong> student. currently dedicated to mastering <strong>foreign languages</strong> and striving toward <strong>hifz</strong>. valuing time and abstaining from idle pursuits is my daily habit. i cherish the supportive people around me, while deeply appreciating quiet solitude for reflection and study. silence and independent movement are my conscious choices.",
         principlesLabel: "principles.",
-        principles: ["discipline and inner order", "honesty and humility", "privacy of personal life", "healthy and minimalist lifestyle"],
+        principles: [
+          "discipline and healthy order",
+          "honesty and humility",
+          "privacy of personal life"
+        ],
         staticQuote: "my success is only by Allah. upon Him i have relied, and to Him i return.",
         closed: "private profile"
       },
@@ -409,9 +438,14 @@
         dir: "rtl",
         status: "النظام نشط",
         interface: "الواجهة.",
+        name: "ميرزاكريموفا.",
         bio: "أنا طالبة في تخصص <strong>إدارة الأعمال</strong>. أسعى حالياً لإتقان <strong>اللغات الأجنبية</strong> وأسير في طريق <strong>حفظ القرآن الكريم</strong>. تقدير الوقت والابتعاد عن اللغو عادة يومية لي. أُقدّر من حولي ممن يدعمونني، كما أعتز بالخلوة الهادئة للتفكر وطلب العلم. الصمت والاستقلالية هما اختياري الواعي.",
         principlesLabel: "المبادئ.",
-        principles: ["الانضباط والنظام الداخلي", "الصدق والتواضع", "خصوصية الحياة الشخصية", "نمط حياة صحي وبسيط"],
+        principles: [
+          "الانضباط والنظام الصحي",
+          "الصدق والتواضع",
+          "خصوصية الحياة الشخصية"
+        ],
         staticQuote: "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ.",
         closed: "ملف خاص"
       },
@@ -419,9 +453,14 @@
         dir: "ltr",
         status: "sistem aktif",
         interface: "arayüz.",
+        name: "mirzakarimova.",
         bio: "<strong>işletme yönetimi</strong> bölümü öğrencisiyim. şu anda <strong>yabancı dilleri</strong> derinlemesine öğrenmeye ve <strong>hafızlık</strong> yolunda ilerlemeye odaklanıyorum. zamanın kıymetini bilmek ve boş işlerden kaçınmak günlük alışkanlığımdır. beni destekleyen yakınlarıma değer veririm; bununla birlikte tefekkür ve ilim için sakin yalnızlığı severim. sessizlik ve bağımsız hareket etmek bilinçli tercihimdir.",
         principlesLabel: "ilkeler.",
-        principles: ["disiplin ve iç düzen", "dürüstlük ve tevazu", "özel hayatın gizliliği", "sağlıklı ve minimalist yaşam tarzı"],
+        principles: [
+          "disiplin ve sağlıklı düzen",
+          "dürüstlük ve tevazu",
+          "özel hayatın gizliliği"
+        ],
         staticQuote: "başarım ancak Allah'ın yardımı iledir. yalnız O'na dayandım ve yalnız O'na döneceğim.",
         closed: "gizli profil"
       },
@@ -429,9 +468,14 @@
         dir: "ltr",
         status: "système actif",
         interface: "interface.",
+        name: "mirzakarimova.",
         bio: "je suis étudiante en <strong>gestion d'entreprise</strong>. je me consacre actuellement à la maîtrise des <strong>langues étrangères</strong> et au cheminement vers le <strong>hifz</strong>. valoriser le temps et éviter les futilités est mon habitude quotidienne. je chéris mes proches qui me soutiennent, tout en appréciant la solitude calme pour la réflexion et l'étude. le silence et l'indépendance sont mes choix conscients.",
         principlesLabel: "principes.",
-        principles: ["discipline et ordre intérieur", "honnêteté et humilité", "confidentialité de la vie privée", "mode de vie sain et minimaliste"],
+        principles: [
+          "discipline et ordre sain",
+          "honnêteté et humilité",
+          "confidentialité de la vie privée"
+        ],
         staticQuote: "ma réussite ne dépend que d'Allah. en Lui je place ma confiance, et c'est vers Lui que je reviens.",
         closed: "profil privé"
       }
@@ -442,7 +486,7 @@
         ref: { uz: "asr surasi, 1–3-oyatlar", ru: "сура аль-аср, 1–3", en: "surah al-asr, 1–3", ar: "سورة العصر، ١-٣", tr: "asr suresi, 1–3", fr: "sourate al-asr, 1–3" },
         text: {
           uz: "«asr (vaqt) bilan qasamki, albatta, inson ziyon-baxtsizlikdadir. magar iymon keltirganlar va solih amallar qilganlar, bir-birlarini haq yölga tavsiya etganlar va bir-birlarini sabrga tavsiya etganlar bundan mustasnodir».",
-          ru: "«клянусь временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение».",
+          ru: "«клянусь предвечерним временем, поистине, человек в убытке, кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение».",
           en: "«by time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience».",
           ar: "«وَالْعَصْرِ * إِنَّ الْإِنسَانَ لَفِي خُسْرٍ * إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ».",
           tr: "«asra yemin olsun ki, insan gerçekten ziyandadır. ancak iman edip salih ameller işleyenler, birbirlerine hakkı ve sabrı tavsiye edenler başka».",
@@ -536,6 +580,39 @@
           tr: "«ben kederimi ve hüznümü sadece Allah'a arz ederim».",
           fr: "«je ne me plains qu'à Allah de mon déchirement et de mon chagrin»."
         }
+      },
+      {
+        ref: { uz: "muminun surasi, 1–3-oyatlar", ru: "сура аль-муминун, 1–3", en: "surah al-mu'minun, 1–3", ar: "سورة المؤمنون، ١-٣", tr: "mü'minun suresi, 1–3", fr: "sourate al-mouminoune, 1–3" },
+        text: {
+          uz: "«darhaqiqat, möminlar najot topdilar. ular namozlarida xuşu' qiluvçilardir. ular behuda (söz va iş)lardan yuz ögiruvçilardir».",
+          ru: "«воистину, преуспели верующие, которые смиренны во время своих намазов, которые отворачиваются от всего праздного».",
+          en: "«certainly will the believers have succeeded: they who are during their prayer humbly submissive and they who turn away from ill speech».",
+          ar: "«قَدْ أَفْلَحَ الْمُؤْمِنُونَ * الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ * وَالَّذِينَ هُمْ عَنِ اللَّغْوِ مُعْرِضُونَ».",
+          tr: "«gerçekten müminler kurtuluşa ermiştir. onlar ki namazlarında derin saygı içindedirler. onlar ki faydasız işlerden ve boş sözlerden yüz çevirirler».",
+          fr: "«bienheureux sont certes les croyants, ceux qui sont humbles dans leur salat, qui se détournent des futilités»."
+        }
+      },
+      {
+        ref: { uz: "ankabut surasi, 69-oyat", ru: "сура аль-анкабут, 69", en: "surah al-ankabut, 69", ar: "سورة العنكبوت، ٦٩", tr: "ankebut suresi, 69", fr: "sourate al-ankabout, 69" },
+        text: {
+          uz: "«bizning (yölimiz)da jihod (harakat) qilganlarni, albatta, öz yöllarimizga hidoyat qilurmiz. albatta, alloh çiroyli amal qiluvçilar bilandir».",
+          ru: "«а тех, которые усердствуют ради Нас, Мы непременно поведём Нашими путями. Воистину, Аллах — с творящими добро».",
+          en: "«and those who strive for Us – We will surely guide them to Our ways. and indeed, Allah is with the doers of good».",
+          ar: "«وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ اللَّهَ لَمَعَ الْمُحْسِنِينَ».",
+          tr: "«bizim uğrumuzda cihad edenleri elbette kendi yollarımıza eriştireceğiz. hiç şüphe yok ki Allah iyi davrananlarla beraberdir».",
+          fr: "«et quant à ceux qui luttent pour Notre cause, Nous les guiderons certes sur Nos sentiers. Allah est en vérité avec les bienfaisants»."
+        }
+      },
+      {
+        ref: { uz: "fussilat surasi, 30-oyat", ru: "сура фуссилат, 30", en: "surah fussilat, 30", ar: "سورة فصلت، ٣٠", tr: "fussilet suresi, 30", fr: "sourate foussilat, 30" },
+        text: {
+          uz: "«albatta: „robbimiz allohdir“, deb, söngra ustivor (mustahkam) turgan zotlarning oldiga fariştalar tuşib: „qörqmanglar va ğamgin bölmanglar“, derlar».",
+          ru: "«поистине, к тем, которые сказали: „Наш Господь — Аллах“, а затем были стойки, нисходят ангелы: „Не бойтесь и не печальтесь“».",
+          en: "«indeed, those who have said, „Our Lord is Allah“ and then remained on a right course – the angels will descend upon them, saying, „Do not fear and do not grieve“».",
+          ar: "«إِنَّ الَّذِينَ قَالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقَامُوا تَتَنَزَّلُ عَلَيْهِمُ الْمَلَائِكَةُ أَلَّا تَخَافُوا وَلَا تَحْزَنُوا».",
+          tr: "«şüphesiz „Rabbimiz Allah'tır“ deyip sonra dosdoğru yolda yürüyenlerin üzerine melekler iner ve „korkmayın, üzülmeyin“ derler».",
+          fr: "«ceux qui disent : „Notre Seigneur est Allah“, et qui se tiennent dans le droit chemin, les Anges descendent sur eux : „N'ayez pas peur et ne soyez pas affligés“»."
+        }
       }
     ];
 
@@ -569,6 +646,7 @@
 
       document.getElementById("status-text").textContent = t.status;
       document.getElementById("lbl-interface").textContent = t.interface;
+      document.getElementById("profile-name").textContent = t.name;
       document.getElementById("bio-text").innerHTML = t.bio;
       document.getElementById("lbl-principles").textContent = t.principlesLabel;
       document.getElementById("principles-list").innerHTML = t.principles.map((p, i) =>
@@ -585,8 +663,14 @@
       btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
     });
 
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-      document.body.classList.toggle("light");
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+    const sunSvg = `<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>`;
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      themeIcon.innerHTML = isDark ? sunSvg : moonSvg;
     });
 
     const glow = document.getElementById("cursor-glow");
