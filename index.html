@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>mrzfvn</title>
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #f4f6f9 0%, #dbe1e8 100%);
+            --panel-bg: rgba(255, 255, 255, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.5);
+            --text-main: #111111;
+            --text-muted: #4b5563;
+            --text-sub: #9ca3af;
+            --shadow: rgba(0, 0, 0, 0.03);
+            --toggle-bg: #e4e4e7;
+            --toggle-handle: #ffffff;
+            --particle-color: 34, 197, 94;
+            --particle-glow: rgba(34, 197, 94, 0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #0b0f17 0%, #030406 100%);
+            --panel-bg: rgba(13, 17, 24, 0.75);
+            --panel-border: rgba(255, 255, 255, 0.05);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-sub: #6b7280;
+            --shadow: rgba(0, 0, 0, 0.4);
+            --toggle-bg: #27272a;
+            --toggle-handle: #22c55e;
+            --particle-color: 34, 197, 94;
+            --particle-glow: rgba(34, 197, 94, 0.6);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        #ambient-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .site-container {
+            max-width: 430px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 40px var(--shadow);
+            transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .header {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pulse-dot {
+            width: 6px; height: 6px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 10px #22c55e;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .divider { margin: 0 6px; color: var(--text-sub); }
+
+        .controls-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toggle-switch {
+            position: relative; width: 38px; height: 22px;
+            background: var(--toggle-bg); border-radius: 20px;
+            cursor: pointer; transition: background 0.3s;
+        }
+        .toggle-handle {
+            position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+            background: var(--toggle-handle); border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+        }
+        [data-theme="dark"] .toggle-handle { transform: translateX(16px); }
+
+        .title-container { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+        .main-title { font-size: 24px; font-weight: 800; letter-spacing: -0.8px; color: var(--text-main); text-transform: lowercase; }
+        
+        .bat-icon {
+            width: 22px; height: 12px;
+            fill: var(--text-main);
+            transition: transform 0.4s ease;
+        }
+        .glass-panel:hover .bat-icon { transform: scale(1.15) rotate(-6deg); }
+
+        .sub-title { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 16px; font-family: monospace; display: block; text-transform: lowercase; }
+        .philosophy-text { font-size: 14px; line-height: 1.6; color: var(--text-main); text-transform: lowercase; text-align: justify; }
+
+        .ayat-card { min-height: 105px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+        .ayat-text { font-size: 13.5px; line-height: 1.6; color: var(--text-main); font-style: italic; transition: opacity 0.25s ease; }
+        .ayat-meta { font-family: monospace; font-size: 11px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; margin-top: 12px; transition: opacity 0.25s ease; }
+        .autoplay-badge { width: 5px; height: 5px; background: #22c55e; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px #22c55e; margin-left: auto; }
+
+        .success-panel-card { font-size: 14px; line-height: 1.6; color: var(--text-main); text-align: center; font-style: italic; transition: opacity 0.25s ease; }
+
+        .footer-bottom { display: flex; justify-content: space-between; font-family: monospace; font-size: 10px; color: var(--text-sub); text-transform: uppercase; padding: 0 4px; letter-spacing: 0.5px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="ambient-canvas"></canvas>
+
+    <div class="site-container">
+        <!-- ШАПКА -->
+        <header class="header glass-panel">
+            <div class="status-bar">
+                <span class="pulse-dot"></span>
+                <span id="display-status">СИСТЕМА АКТИВНА</span>
+                <span class="divider">•</span>
+                <span id="live-clock">--:--</span>
+            </div>
+
+            <div class="controls-menu">
+                <div class="toggle-switch" onclick="toggleTheme()" title="переключить тему">
+                    <div class="toggle-handle"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ЦЕНТРАЛЬНЫЙ БЛОК -->
+        <main class="glass-panel">
+            <div class="title-container">
+                <h1 class="main-title">мирзакаримова.</h1>
+                <svg class="bat-icon" viewBox="0 0 24 12">
+                    <path d="M12,2.5 C11.5,4 10.5,5.5 9.5,5.8 C8,4.5 5,4.5 2,5.5 C3.5,8 6,10 9,11 C9.5,9.5 10,8 10.5,6.5 C11.2,7.2 11.7,7.5 12,7.5 C12.3,7.5 12.8,7.2 13.5,6.5 C14,8 14.5,9.5 15,11 C18,10 20.5,8 22,5.5 C19,4.5 16,4.5 14.5,5.8 C13.5,5.5 12.5,4 12,2.5 Z"/>
+                </svg>
+            </div>
+            <h2 class="sub-title">менеджмент.</h2>
+            <p class="philosophy-text" id="main-philosophy">смысл важнее скорости, а спокойствие важнее шума.</p>
+        </main>
+
+        <!-- КАРТОЧКА АЯТОВ -->
+        <section class="glass-panel ayat-card" onclick="manualNextAyat()">
+            <p class="ayat-text" id="display-ayat-text">загрузка...</p>
+            <div class="ayat-meta">
+                <span id="display-ayat-meta">...</span>
+                <span class="autoplay-badge"></span>
+            </div>
+        </section>
+
+        <!-- КАРТОЧКА УСПЕХА -->
+        <section class="glass-panel success-panel-card">
+            мой успех зависит только от Аллаха. на Него я одного уповаю и к Нему обращаюсь.
+        </section>
+
+        <!-- ПОДВАЛ -->
+        <footer>
+            <div class="footer-bottom">
+                <span>2026 • ФЕРГАНА, УЗБЕКИСТАН</span>
+                <span>ЗАКРЫТЫЙ ПРОФИЛЬ</span>
+            </div>
+        </footer>
+    </div>
+    <script>
+        // 1. База данных аятов на русском языке
+        const ayatsData = [
+            { text: "«Аллах не возлагает на человека сверх его возможностей».", meta: "◼ сура бакара, 286-аят" },
+            { text: "«Воистину, за каждой тягостью наступает облегчение».", meta: "◼ сура шарх, 6-аят" }
+        ];
+
+        let currentAyatIndex = 0;
+        let autoChangeTimer = null;
+
+        // 2. Логика обновления аятов
+        function updateAyatDisplay() {
+            const txtElement = document.getElementById('display-ayat-text');
+            const metaElement = document.getElementById('display-ayat-meta');
+            const activeAyat = ayatsData[currentAyatIndex];
+
+            if (txtElement && metaElement) {
+                txtElement.style.opacity = 0;
+                metaElement.style.opacity = 0;
+                setTimeout(() => {
+                    txtElement.textContent = activeAyat.text;
+                    metaElement.textContent = activeAyat.meta;
+                    txtElement.style.opacity = 1;                           
+                    metaElement.style.opacity = 1;
+                }, 200);
+            }
+        }
+
+        function startAutoChange() {
+            if (autoChangeTimer) clearInterval(autoChangeTimer);
+            autoChangeTimer = setInterval(() => {
+                currentAyatIndex = (currentAyatIndex + 1) % ayatsData.length;
+                updateAyatDisplay();
+            }, 10000);
+        }
+
+        function resetAutoTimer() { 
+            clearInterval(autoChangeTimer); 
+            startAutoChange(); 
+        }
+
+        function manualNextAyat() {
+            currentAyatIndex = (currentAyatIndex + 1) % ayatsData.length;
+            updateAyatDisplay();
+            resetAutoTimer();
+        }
+
+        // 3. Переключение тем оформления
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('site-theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('site-theme', 'dark');
+            }
+        }
+
+        // 4. Интерактивный неоновый фон (Созвездия)
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 120 };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.size = Math.random() * 2 + 1;
+            }
+            draw() {
+                const color = getComputedStyle(document.documentElement).getPropertyValue('--particle-color').trim();
+                const glow = getComputedStyle(document.documentElement).getPropertyValue('--particle-glow').trim();
+                ctx.fillStyle = `rgba(${color}, 0.8)`;
+                ctx.shadowColor = glow;
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+                if (mouse.x !== null && mouse.y !== null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        let force = (mouse.radius - distance) / mouse.radius;
+                        this.x -= (dx / distance) * force * 3;
+                        this.y -= (dy / distance) * force * 3;
+                    }
+                }
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let count = window.innerWidth < 600 ? 30 : 75;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function drawLines() {
+            const color = getComputedStyle(document.documentElement).getPropertyValue('--particle-color').trim();
+            const maxDistance = window.innerWidth < 600 ? 75 : 100;
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxDistance) {
+                        let opacity = 1 - (distance / maxDistance);
+                        ctx.strokeStyle = `rgba(${color}, ${opacity * 0.15})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            drawLines();
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Слушатели интерактивных событий (Мышь и Тач)
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
+        }, { passive: true });
+        window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // 5. Обновление часов
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+        }
+
+        // 6. Запуск страницы
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('site-theme') || 'dark';
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+
+            updateClock();
+            setInterval(updateClock, 30000);
+            resizeCanvas();
+            animateParticles();
+
+            // Первичный вывод первого аята и запуск таймера автосмены
+            updateAyatDisplay();
+            startAutoChange();
+        };
+    </script>
+</body>
+</html>
